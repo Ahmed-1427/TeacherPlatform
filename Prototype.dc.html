@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نموذج تفاعلي</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:#1F2A2E}
+.app{display:flex;direction:rtl;width:1024px;height:640px;box-sizing:border-box;background:#F6F7F4}
+.side{width:196px;background:#0E3B43;padding:20px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+.side p{margin:0 0 14px;padding:0 8px;font-size:17px;font-weight:700;color:#fff}
+.nv{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;text-align:right;font:15px Cairo,sans-serif;color:#E8F1F0}
+.on{background:#fff;color:#0E3B43;font-weight:700}
+.main{flex:1;padding:22px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:24px}
+.card{background:#fff;border:1px solid #DDE3E0;border-radius:14px;padding:16px}
+.mut{color:#4B5A5E;font-size:13px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid #0F6E66;background:#fff;color:#0F6E66;font:600 15px Cairo,sans-serif}
+.pri{background:#0F6E66;color:#fff}
+.big{font-size:30px;font-weight:700;color:#0F6E66}
+.row{display:flex;align-items:center;gap:10px;margin-top:12px}.row span{width:116px;font-size:14px}.trk{flex:1;height:10px;background:#E4EAE7;border-radius:6px}.trk i{display:block;height:10px;background:#0F6E66;border-radius:6px}.row b{width:44px;font-size:14px}
+.r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEF1EF}.n{width:26px;color:#4B5A5E}.nm{flex:1;font-size:16px}
+.b{min-width:88px;height:44px;border-radius:10px;border:1px solid #AEB9B5;background:#fff;font:600 15px Cairo,sans-serif;color:#1F2A2E}.p{background:#0F6E66;color:#fff;border-color:#0F6E66}.a{background:#B42318;color:#fff;border-color:#B42318}
+.msg{padding:10px 14px;border-radius:10px;background:#E4EEEC;color:#0E3B43;font-size:14px}.w{background:#FBE9E7;color:#8A1C12}
+.g{display:grid;grid-template-columns:70px 1fr 90px 90px 100px 100px;align-items:center;padding:8px;border-bottom:1px solid #EEF1EF;font-size:15px}.h{color:#4B5A5E;font-size:13px;font-weight:600}
+.rk{display:inline-block;width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;background:#E4EEEC;color:#0E3B43;font-weight:700}
+.lk{min-height:44px;border:0;background:transparent;text-align:right;font:600 15px Cairo,sans-serif;color:#0F6E66;text-decoration:underline}
+.chip{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEF1EF;font-size:15px}
+.k{flex:1}.tot{background:#0F6E66;color:#fff;border-color:#0F6E66}.tot .mut,.tot .big{color:#fff}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cc{min-height:92px;padding:12px 14px;border-radius:14px;border:1px solid #DDE3E0;background:#fff;text-align:right;font:15px Cairo,sans-serif;color:#1F2A2E;display:flex;flex-direction:column;gap:2px}.cc b{font-size:16px}
+.sl{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEF1EF;font-size:14px}
+.sm{min-width:64px;height:44px;border-radius:10px;border:1px solid #B42318;background:#fff;color:#B42318;font:600 14px Cairo,sans-serif}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4B5A5E}.fl input,.fl select{height:44px;border:1px solid #AEB9B5;border-radius:10px;padding:0 10px;font:15px Cairo,sans-serif;color:#1F2A2E;background:#fff}
+.sr{height:44px;border:1px solid #AEB9B5;border-radius:10px;padding:0 10px;font:15px Cairo,sans-serif;background:#fff;color:#1F2A2E}.ck{width:26px;height:26px}.u{background:#8A5A00;color:#fff;border-color:#8A5A00}.ta{min-height:170px;border:1px solid #AEB9B5;border-radius:10px;padding:10px;font:15px Cairo,sans-serif;color:#1F2A2E;background:#fff}
+</style>
+</helmet>
+<div class="app">
+<div class="side"><p>إدارة الفصول</p>
+<sc-for list="{{nav}}" as="it" hint-placeholder-count="4"><button class="{{it.cls}}" onClick="{{it.go}}">{{it.label}}</button></sc-for>
+</div>
+<div class="main">
+
+<sc-if value="{{isDash}}" hint-placeholder-val="{{ true }}">
+<div class="hd"><h1>لوحة التحكم</h1><span class="mut">{{dYear}} · نوفمبر</span></div>
+<div style="display:flex;gap:12px">
+<div class="card k"><div class="mut">عدد الفصول</div><div class="big">{{dClasses}}</div></div>
+<div class="card k"><div class="mut">إجمالي الطلبة</div><div class="big">{{dStu}}</div></div>
+<div class="card k"><div class="mut">متوسط الحضور</div><div class="big">{{dAtt}}</div></div>
+<div class="card k"><div class="mut">لم يسددوا هذا الشهر</div><div class="big" style="color:#8A5A00">{{dUnpaid}}</div></div>
+</div>
+<div class="card" style="flex:1;overflow:auto"><b>الحضور حسب الفصل</b>
+<sc-for list="{{dRows}}" as="d" hint-placeholder-count="9"><div class="row"><span>{{d.name}}</span><div class="trk"><i style="width:{{d.w}}"></i></div><b>{{d.txt}}</b></div></sc-for>
+
+
+
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" onClick="{{toAtt}}">تسجيل حضور الآن</button><button class="btn" onClick="{{toRank}}">عرض ترتيب الفصل</button></div>
+</sc-if>
+
+<sc-if value="{{isAtt}}" hint-placeholder-val="{{ false }}">
+<h1>تسجيل الحضور</h1>
+<div style="display:flex;gap:12px"><label class="fl" style="flex:1">الفصل<select value="{{clsStr}}" onChange="{{attPickClass}}"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><option value="{{c.i}}">{{c.name}}</option></sc-for></select></label><label class="fl" style="flex:1">الدرس<select value="{{alStr}}" onChange="{{attPickLesson}}"><sc-for list="{{lessonOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.id}}">{{o.label}}</option></sc-for></select></label></div>
+<div class="card" style="flex:1">
+<sc-for list="{{rows}}" as="s" hint-placeholder-count="5"><div class="r"><span class="n">{{s.n}}</span><span class="nm">{{s.name}}</span><button class="{{s.pc}}" aria-pressed="{{s.pp}}" onClick="{{s.setP}}">حاضر</button><button class="{{s.ac}}" aria-pressed="{{s.ap}}" onClick="{{s.setA}}">غائب</button></div></sc-for>
+</div>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">علّم كل الطلبة قبل الحفظ</div></sc-if>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div class="msg">تم حفظ الحضور (نموذج تجريبي، لا تُحفظ بيانات فعلية)</div></sc-if>
+<div class="hd"><span class="mut">{{sum}}</span><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{save}}">حفظ الحضور</button></div>
+</sc-if>
+
+<sc-if value="{{isRank}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><h1>ترتيب الفصل · {{cur.name}}</h1><div style="display:flex;gap:8px"><select class="sr" value="{{clsStr}}" onChange="{{pickClass}}" aria-label="الفصل"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><option value="{{c.i}}">{{c.name}}</option></sc-for></select><button class="btn">تصدير PDF</button><button class="btn">تصدير Excel</button></div></div>
+<div class="card" style="flex:1;padding:8px 12px">
+<div class="g h"><span>الترتيب</span><span>الطالب</span><span>الحضور</span><span>الواجبات</span><span>الامتحانات</span><span>الإجمالي</span></div>
+<sc-for list="{{ranks}}" as="r" hint-placeholder-count="5"><div class="g"><b class="rk">{{r.rank}}</b><button class="lk" onClick="{{r.open}}">{{r.name}}</button><span>{{r.att}}</span><span>{{r.task}}</span><span>{{r.exam}}</span><b>{{r.total}}</b></div></sc-for>
+</div>
+<span class="mut">اضغط على اسم الطالب لفتح ملفه · المتساويان في الإجمالي لهما نفس الترتيب</span>
+</sc-if>
+
+<sc-if value="{{isStu}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>{{p.name}}</h1><span class="mut">{{p.cls}} · الترتيب {{p.rank}} في الفصل</span></div><button class="btn" onClick="{{toRank}}">رجوع للترتيب</button></div>
+<div style="display:flex;gap:12px">
+<div class="card k"><div class="mut">الحضور</div><div class="big">{{p.att}}</div></div>
+<div class="card k"><div class="mut">تسليم الواجبات</div><div class="big">{{p.task}}</div></div>
+<div class="card k"><div class="mut">الامتحانات</div><div class="big">{{p.exam}}</div></div>
+<div class="card k tot"><div class="mut">الدرجة الكلية</div><div class="big">{{p.total}}</div></div>
+</div>
+<div style="display:flex;gap:12px;flex:1">
+<div class="card" style="flex:3"><div class="hd"><b>النمو عبر الفترات</b><b style="color:#0F6E66">{{p.gtext}}</b></div>
+<div style="display:flex;gap:10px"><label class="fl" style="flex:1">من<select value="{{paStr}}" onChange="{{pickPa}}"><sc-for list="{{periodOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.i}}">{{o.l}}</option></sc-for></select></label><label class="fl" style="flex:1">إلى<select value="{{pbStr}}" onChange="{{pickPb}}"><sc-for list="{{periodOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.i}}">{{o.l}}</option></sc-for></select></label></div>
+<svg viewBox="0 0 300 140" width="100%" height="170" role="img" aria-label="{{p.alt}}"><polyline points="{{p.pts}}" fill="none" stroke="#0F6E66" stroke-width="3"></polyline><circle cx="250" cy="{{p.y1}}" r="5" fill="#0F6E66"></circle><circle cx="150" cy="{{p.y2}}" r="5" fill="#0F6E66"></circle><circle cx="50" cy="{{p.y3}}" r="5" fill="#0F6E66"></circle><g font-family="Cairo" font-size="12" fill="#4B5A5E" text-anchor="middle"><text x="250" y="136">الفترة 1 · {{p.v1}}</text><text x="150" y="136">الفترة 2 · {{p.v2}}</text><text x="50" y="136">الفترة 3 · {{p.v3}}</text></g></svg></div>
+<div class="card" style="flex:2;overflow:auto"><b>الحضور</b><div style="margin-top:8px">{{p.attLine}}</div><div style="margin-top:6px">{{p.absHead}}</div><ul style="margin:4px 0 0;padding:0 18px 0 0;line-height:1.7"><sc-for list="{{p.absList}}" as="a" hint-placeholder-count="3"><li>{{a.t}}</li></sc-for></ul></div>
+<div class="card" style="flex:2"><b>المصروفات الشهرية</b>
+<div class="chip"><span>سبتمبر</span><b>مسدد</b></div><div class="chip"><span>أكتوبر</span><b>مسدد</b></div><div class="chip"><span>نوفمبر</span><b style="color:#8A5A00">غير مسدد</b></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCls}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>الفصول</h1><span class="mut">إجمالي الفصول: {{clsTotal}}</span></div><button class="btn pri" onClick="{{addForm}}">إضافة فصل</button></div>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="msg">{{note}}</div></sc-if>
+<div class="gr"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><button class="cc" onClick="{{c.open}}"><b>{{c.name}}</b><span class="mut">{{c.stu}} طالب · {{c.les}} درس</span></button></sc-for></div>
+</sc-if>
+
+<sc-if value="{{isCd}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>{{cur.name}}</h1><span class="mut">{{cur.stu}} طالب · {{cur.les}} درس</span><sc-if value="{{hasCdMsg}}" hint-placeholder-val="{{ false }}"><div class="msg w hd" style="margin-top:6px;gap:10px"><span>{{cdMsg}}</span><sc-if value="{{cdConfirm}}" hint-placeholder-val="{{ false }}"><button class="sm" onClick="{{delCls}}">نعم، احذف</button></sc-if><button class="b" onClick="{{cancelCdq}}">إغلاق</button></div></sc-if></div><div style="display:flex;gap:8px"><button class="sm" style="padding:0 14px" onClick="{{askDelCls}}">حذف الفصل</button><button class="btn" onClick="{{editForm}}">تعديل الفصل</button><button class="btn" onClick="{{toCls}}">رجوع للفصول</button></div></div>
+<div style="display:flex;gap:12px;flex:1">
+<div class="card" style="flex:3"><b>جدول الفصل</b><sc-for list="{{slots}}" as="sl" hint-placeholder-count="3"><div class="sl"><span>{{sl.day}}</span><span>{{sl.t}}</span><button class="lk" onClick="{{sl.del}}">حذف</button></div></sc-for><div style="display:flex;gap:6px;margin-top:10px"><select class="sr" value="{{sf2.day}}" onChange="{{chDay}}" aria-label="اليوم"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select><input class="sr" style="width:76px" placeholder="09:00" value="{{sf2.st}}" onChange="{{chSt}}" aria-label="من"><input class="sr" style="width:76px" placeholder="10:00" value="{{sf2.en}}" onChange="{{chEn}}" aria-label="إلى"><button class="btn pri" style="padding:0 12px" onClick="{{addSlot}}">إضافة</button></div><span class="mut" style="color:#8A1C12">{{serr}}</span></div>
+<div class="card" style="flex:4"><div class="hd"><b>الدروس (آخر 5)</b><button class="btn pri" onClick="{{openLf}}">إضافة درس</button></div>
+<sc-if value="{{hasLf}}" hint-placeholder-val="{{ false }}"><div class="msg" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="sr" style="flex:1;min-width:120px" placeholder="عنوان الدرس (اختياري)" value="{{lfv.title}}" onChange="{{lfTitle}}" aria-label="عنوان الدرس"><input class="sr" type="date" value="{{lfv.date}}" onChange="{{lfDate}}" aria-label="تاريخ الدرس"><button class="btn pri" onClick="{{lfSave}}">حفظ</button><button class="btn" onClick="{{lfCancel}}">إلغاء</button><span style="color:#8A1C12">{{lfErr}}</span></div></sc-if>
+<sc-for list="{{lessonRows}}" as="l" hint-placeholder-count="5"><div class="r"><span class="nm">{{l.label}}</span><span class="mut">{{l.date}}</span>
+<sc-if value="{{l.ask}}" hint-placeholder-val="{{ false }}"><span class="mut">حذف الدرس يحدّث إحصائيات الحضور. متأكد؟</span><button class="sm" onClick="{{l.yes}}">نعم، احذف</button><button class="b" onClick="{{l.no}}">إلغاء</button></sc-if>
+<sc-if value="{{l.idle}}" hint-placeholder-val="{{ true }}"><button class="lk" onClick="{{l.edit}}">تعديل</button><button class="btn" onClick="{{l.att}}">تسجيل الحضور</button><button class="sm" onClick="{{l.ask_}}">حذف</button></sc-if></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCf}}" hint-placeholder-val="{{ false }}">
+<h1>{{formTitle}}</h1>
+<div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+<label class="fl">اسم الفصل<input placeholder="مثال: رابعة ابتدائي ب" value="{{cf.name}}" onChange="{{cfName}}"></label>
+<div style="display:flex;gap:12px"><label class="fl" style="flex:1">المستوى<select value="{{cf.lvl}}" onChange="{{cfLvl}}"><sc-for list="{{lvOpts}}" as="o" hint-placeholder-count="8"><option>{{o.t}}</option></sc-for></select></label><label class="fl" style="flex:1">السنة الدراسية<select><option>السنة الحالية</option></select></label></div>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">اسم الفصل مطلوب ويجب ألا يتكرر</div></sc-if><span class="mut">يمكن إضافة جدول الفصل ودروسه بعد الحفظ من صفحة الفصل.</span>
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveForm}}">حفظ الفصل</button><button class="btn" style="height:48px" onClick="{{toCls}}">إلغاء</button></div>
+</sc-if>
+
+<sc-if value="{{isStl}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><h1>الطلبة</h1><div style="display:flex;gap:8px"><button class="btn pri" onClick="{{addOne}}">إضافة طالب</button><button class="btn" onClick="{{toGroup}}">إضافة مجموعة</button></div></div>
+<div style="display:flex;gap:10px"><select class="sr" value="{{clsStr}}" onChange="{{pickClass}}" aria-label="الفصل"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><option value="{{c.i}}">{{c.name}}</option></sc-for></select><input class="sr" style="flex:1" placeholder="بحث بالاسم أو الكود في كل الفصول" value="{{qv}}" onChange="{{qChange}}" aria-label="بحث"></div>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="msg">{{note}}</div></sc-if>
+<sc-if value="{{hasDq}}" hint-placeholder-val="{{ false }}"><div class="msg w hd"><span>{{dqText}}</span><div style="display:flex;gap:8px"><button class="sm" onClick="{{confirmDel}}">نعم، احذف</button><button class="b" onClick="{{cancelDel}}">إلغاء</button></div></div></sc-if>
+<div class="card" style="flex:1;overflow:auto;padding:6px 14px"><sc-for list="{{stuRows}}" as="x" hint-placeholder-count="6"><div class="r"><input class="ck" type="checkbox" checked="{{x.on}}" onChange="{{x.tog}}" aria-label="تحديد الطالب"><span class="n" style="width:64px">{{x.code}}</span><span class="nm">{{x.name}}</span><span class="mut">{{x.cname}} {{x.hist}}</span><button class="lk" onClick="{{x.prof}}">الملف</button><button class="lk" onClick="{{x.edit}}">تعديل</button></div></sc-for></div>
+<div style="display:flex;gap:8px;align-items:center"><button class="btn pri" onClick="{{toPromo}}">ترقية الطلبة</button><button class="sm" style="padding:0 14px" onClick="{{askSel}}">حذف المحدد</button><button class="sm" style="padding:0 14px" onClick="{{askAll}}">حذف كل طلاب الفصل</button><span class="mut" style="margin-inline-start:auto">{{shownCount}} طالب · المحدد {{selCount}}</span></div>
+</sc-if>
+
+<sc-if value="{{isSf}}" hint-placeholder-val="{{ false }}">
+<h1>{{formTitle2}} · {{cur.name}}</h1>
+<div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+<label class="fl">اسم الطالب (مطلوب)<input value="{{f.name}}" onChange="{{nameChange}}"></label>
+<label class="fl">هاتف ولي الأمر (اختياري)<input value="{{f.contact}}" onChange="{{contactChange}}"></label>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">الاسم مطلوب قبل الحفظ</div></sc-if>
+<span class="mut">يُولَّد كود الطالب تلقائياً ولا يتكرر.</span>
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveStu}}">حفظ الطالب</button><button class="btn" style="height:48px" onClick="{{toStl}}">إلغاء</button></div>
+</sc-if>
+
+<sc-if value="{{isSg}}" hint-placeholder-val="{{ false }}">
+<h1>إضافة مجموعة طلبة · {{cur.name}}</h1>
+<div class="card" style="flex:1;display:flex;flex-direction:column;gap:10px">
+<label class="fl">اكتب اسم طالب في كل سطر<textarea class="ta" value="{{gtxt}}" onChange="{{gChange}}"></textarea></label>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">أدخل اسماً واحداً على الأقل</div></sc-if>
+<span class="mut">عدد الطلبة المُدخَلين: {{gCount}}</span>
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveGroup}}">حفظ المجموعة</button><button class="btn" style="height:48px" onClick="{{toStl}}">إلغاء</button></div>
+</sc-if>
+
+<sc-if value="{{isPr}}" hint-placeholder-val="{{ false }}">
+<h1>ترقية الطلبة</h1>
+<div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+<span>من: <b>{{cur.name}}</b> · عدد الطلبة المراد ترقيتهم: <b>{{promoCount}}</b> ({{promoWho}})</span>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="msg w">{{note}}</div></sc-if><label class="fl">السنة الدراسية الجديدة<select value="{{pyStr}}" onChange="{{pickPy}}"><sc-for list="{{yearOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.i}}">{{o.l}}</option></sc-for></select></label><label class="fl">إلى (المستوى التالي فقط)<select value="{{destStr}}" onChange="{{pickDest}}"><sc-for list="{{destOpts}}" as="c" hint-placeholder-count="8"><option value="{{c.i}}">{{c.name}}</option></sc-for></select></label>
+<span class="mut">تبقى سجلات الطلبة في المستوى السابق متاحة بعد الترقية، ولا يُنقل أحد قبل التأكيد.</span>
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{confirmPromo}}">تأكيد الترقية</button><button class="btn" style="height:48px" onClick="{{toStl}}">إلغاء</button></div>
+</sc-if>
+
+<sc-if value="{{isAs}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>{{kt}}</h1><span class="mut">{{cur.name}}</span></div><button class="btn pri" onClick="{{asNew}}">{{kNew}}</button></div>
+<select class="sr" value="{{clsStr}}" onChange="{{pickClass}}" aria-label="الفصل"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><option value="{{c.i}}">{{c.name}}</option></sc-for></select>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="msg">{{note}}</div></sc-if>
+<div class="card" style="flex:1;overflow:auto;padding:6px 14px"><sc-for list="{{items}}" as="it" hint-placeholder-count="2"><div class="r"><span class="nm">{{it.title}}</span><span class="mut">{{it.meta}}</span><button class="btn" onClick="{{it.open}}">{{it.btn}}</button></div></sc-for><sc-if value="{{noItems}}" hint-placeholder-val="{{ false }}"><span class="mut">لا توجد عناصر لهذا الفصل بعد</span></sc-if></div>
+</sc-if>
+
+<sc-if value="{{isAn}}" hint-placeholder-val="{{ false }}">
+<h1>{{formTitle3}}</h1>
+<div class="card" style="flex:1;display:flex;flex-direction:column;gap:12px">
+<label class="fl">العنوان (مطلوب)<input value="{{nf.title}}" onChange="{{ch.title}}"></label>
+<sc-if value="{{isTask}}" hint-placeholder-val="{{ true }}"><label class="fl">الوصف<input value="{{nf.desc}}" onChange="{{ch.desc}}"></label></sc-if>
+<div style="display:flex;gap:12px"><sc-if value="{{isExam}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex:1">الدرجة العظمى (مطلوبة)<input inputmode="decimal" value="{{nf.max}}" onChange="{{ch.max}}"></label></sc-if><sc-if value="{{isTask}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex:1">الموعد النهائي<input placeholder="مثال: 2026-12-01" value="{{nf.deadline}}" onChange="{{ch.deadline}}"></label></sc-if></div>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">العنوان مطلوب، والامتحان يحتاج درجة عظمى أكبر من صفر</div></sc-if>
+</div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveItem}}">حفظ</button><button class="btn" style="height:48px" onClick="{{backAs}}">إلغاء</button></div>
+</sc-if>
+
+<sc-if value="{{isAr}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>{{cit.title}}</h1><span class="mut">{{cur.name}} · {{citMeta}}</span></div><button class="btn" onClick="{{backAs}}">رجوع</button></div>
+<div class="card" style="flex:1;overflow:auto;padding:6px 14px"><sc-for list="{{resRows}}" as="r" hint-placeholder-count="6"><div class="r"><span class="nm">{{r.name}}</span><sc-if value="{{isTask}}" hint-placeholder-val="{{ true }}"><label><input class="ck" type="checkbox" checked="{{r.sub}}" onChange="{{r.togSub}}"> سلّم</label></sc-if><sc-if value="{{isExam}}" hint-placeholder-val="{{ false }}"><input class="sr" style="width:90px" inputmode="decimal" value="{{r.g}}" onChange="{{r.setG}}" aria-label="الدرجة"><span style="width:64px">{{r.pct}}</span></sc-if></div></sc-for></div>
+<sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><div class="msg w">توجد درجة أعلى من الدرجة العظمى أو غير صالحة</div></sc-if>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div class="msg">تم الحفظ (نموذج تجريبي)</div></sc-if>
+<div class="hd"><span class="mut">{{avgText}}</span><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveRes}}">حفظ</button></div>
+</sc-if>
+
+<sc-if value="{{isFee}}" hint-placeholder-val="{{ false }}">
+<h1>المصروفات الشهرية</h1>
+<div style="display:flex;gap:12px"><label class="fl" style="flex:1">الفصل<select value="{{clsStr}}" onChange="{{pickClass}}"><sc-for list="{{classes}}" as="c" hint-placeholder-count="9"><option value="{{c.i}}">{{c.name}}</option></sc-for></select></label><label class="fl" style="flex:1">الشهر<select value="{{moStr}}" onChange="{{pickMo}}"><sc-for list="{{monthOpts}}" as="o" hint-placeholder-count="10"><option value="{{o.i}}">{{o.l}}</option></sc-for></select></label></div>
+<div style="display:flex;gap:12px;flex:1;min-height:0">
+<div class="card" style="flex:3;overflow:auto;padding:6px 14px"><sc-for list="{{feeRows}}" as="r" hint-placeholder-count="6"><div class="r"><span class="nm">{{r.name}}</span><button class="lk" onClick="{{r.hist}}">السجل</button><button class="{{r.pc}}" aria-pressed="{{r.pp}}" onClick="{{r.setP}}">مسدد</button><button class="{{r.uc}}" aria-pressed="{{r.up}}" onClick="{{r.setU}}">غير مسدد</button></div></sc-for></div>
+<div style="flex:2;display:flex;flex-direction:column;gap:12px;min-height:0"><div class="card" style="flex:1;overflow:auto"><b>المسددون ({{paidN}})</b><ul style="margin:6px 0 0;padding:0 18px 0 0;font-size:14px;line-height:1.7"><sc-for list="{{paidL}}" as="x" hint-placeholder-count="2"><li>{{x.name}}</li></sc-for></ul></div><div class="card" style="flex:1;overflow:auto"><b>غير المسددين ({{unpaidN}})</b><ul style="margin:6px 0 0;padding:0 18px 0 0;font-size:14px;line-height:1.7"><sc-for list="{{unpaidL}}" as="x" hint-placeholder-count="2"><li>{{x.name}}</li></sc-for></ul></div></div>
+</div>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div class="msg">تم حفظ حالة المصروفات لشهر {{moName}} (نموذج تجريبي)</div></sc-if>
+<div class="hd"><span class="mut">{{feeSum}}</span><button class="btn pri" style="height:48px;padding:0 32px" onClick="{{saveFee}}">حفظ</button></div>
+</sc-if>
+
+<sc-if value="{{isFeeh}}" hint-placeholder-val="{{ false }}">
+<div class="hd"><div><h1>{{fhS.name}}</h1><span class="mut">سجل المصروفات الشهرية</span></div><button class="btn" onClick="{{toFee}}">رجوع</button></div>
+<div class="card" style="flex:1;overflow:auto;padding:6px 14px"><sc-for list="{{hist}}" as="h" hint-placeholder-count="10"><div class="chip"><span>{{h.month}}</span><b>{{h.st}}</b></div></sc-for></div>
+</sc-if>
+
+<sc-if value="{{isLv}}" hint-placeholder-val="{{ false }}">
+<h1>المستويات والسنوات الدراسية</h1>
+<div style="display:flex;gap:12px;flex:1;min-height:0">
+<div class="card" style="flex:3;overflow:auto"><b>المستويات (بالترتيب)</b><sc-for list="{{lvRows}}" as="l" hint-placeholder-count="8"><div class="r"><span class="n">{{l.n}}</span><span class="nm">{{l.name}}</span><span class="mut">{{l.next}}</span></div></sc-for><div style="display:flex;gap:8px;margin-top:10px"><input class="sr" style="flex:1" placeholder="اسم مستوى جديد (يُضاف في النهاية)" value="{{lvn}}" onChange="{{lvChange}}" aria-label="اسم المستوى"><button class="btn pri" onClick="{{addLv}}">إضافة</button></div></div>
+<div class="card" style="flex:2"><b>السنوات الدراسية</b><sc-for list="{{yRows}}" as="yr" hint-placeholder-count="2"><div class="r"><span class="nm">{{yr.label}}</span><sc-if value="{{yr.cur}}" hint-placeholder-val="{{ false }}"><b style="color:#0F6E66">الحالية</b></sc-if><sc-if value="{{yr.idle}}" hint-placeholder-val="{{ true }}"><button class="lk" onClick="{{yr.set}}">تعيين كحالية</button></sc-if></div></sc-for><button class="btn" style="margin-top:10px" onClick="{{addY}}">إضافة سنة دراسية</button><div class="mut" style="margin-top:10px">تبدأ السنة الدراسية في أغسطس وتنتهي في مايو.</div></div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":640}}'>
+class Component extends DCLogic {
+constructor(...a) { super(...a); this.state = { screen: 'dash', att: ['p','p','a','p',null], saved: false, warn: false, who: 0, cls: 0, al: 0, sid: 0, pa: 1, pb: 2, A: (() => { const a = {}; for (let i = 0; i < 6; i++) for (let l = 1; l <= 10; l++) a['0:' + l + ':' + i] = (l + i) % 7 === 0 ? 'a' : 'p'; return a; })(), G: (() => { const g = {}; for (let i = 0; i < 6; i++) { [1, 2].forEach(t => { g['task:' + t + ':' + i] = { sub: (i + t) % 3 !== 0, g: '' }; }); g['exam:1:' + i] = { sub: false, g: String(28 + (i * 7) % 20) }; } return g; })(), F: {}, mo: 3, fh: null, py: 1, cdq: false, cdm: '', cf: { name: '', lvl: '' }, LM: {}, lf: null, lfErr: '', CN: [['ثانية ابتدائي', 'ثانية ابتدائي'], ['ثالثة ابتدائي', 'ثالثة ابتدائي'], ['رابعة ابتدائي أ', 'رابعة ابتدائي'], ['رابعة ابتدائي ب', 'رابعة ابتدائي'], ['خامسة ابتدائي أ', 'خامسة ابتدائي'], ['خامسة ابتدائي ب', 'خامسة ابتدائي'], ['سادسة ابتدائي', 'سادسة ابتدائي'], ['أولى إعدادي', 'أولى إعدادي'], ['ثانية إعدادي أ', 'ثانية إعدادي']].map(([name, lvl]) => ({ name, lvl, del: false })), lvn: '', yc: 1, serr: '', sf2: { day: 'الأحد', st: '', en: '' }, LV: ['ثانية ابتدائي','ثالثة ابتدائي','رابعة ابتدائي','خامسة ابتدائي','سادسة ابتدائي','أولى إعدادي','ثانية إعدادي','ثالثة إعدادي'], Y: ['2025/2026','2026/2027'], SC: Array.from({ length: 9 }, () => [{ day: 'الأحد', st: '09:00', en: '10:00' }, { day: 'الثلاثاء', st: '09:00', en: '10:00' }, { day: 'الخميس', st: '11:00', en: '12:00' }]), item: null, nf: { title: '', desc: '', max: '', deadline: '' }, I: { task: Array.from({ length: 18 }, (_, k) => ({ id: k + 1, cls: Math.floor(k / 2), title: 'واجب ' + (k % 2 + 1), max: 10, deadline: '', desc: '' })), exam: Array.from({ length: 9 }, (_, k) => ({ id: k + 1, cls: k, title: 'امتحان الشهر الأول', max: 50, deadline: '', desc: '' })) }, ask: null, note: '', edit: false, sel: [], q: '', dq: null, f: { id: null, name: '', contact: '' }, gtxt: '', dest: 1, S: Array.from({ length: 54 }, (_, k) => ({ id: k, code: 'S-' + (1001 + k), name: ['أحمد','سلمى','يوسف','مريم','عمر','نور','ياسين','هدى'][k % 8] + ' ' + ['محمد','خالد','علي','حسن','إبراهيم','محمود'][(Math.floor(k / 8) + k) % 6], cls: Math.floor(k / 6), hist: [], contact: '' })), L: [10,12,12,11,13,12,9,14,12].map(n => Array.from({ length: n }, (_, k) => k + 1)) }; }
+renderVals() {
+const st = this.state, mem = st.S.filter(x => x.cls === st.cls && !x.grad).sort((a, b) => a.name.localeCompare(b.name, 'ar')), ll = st.L[st.cls];
+const s = { ...st, al: ll.includes(st.al) ? st.al : ll[ll.length - 1], att: mem.map(x => st.A[st.cls + ':' + (ll.includes(st.al) ? st.al : ll[ll.length - 1]) + ':' + x.id] || null) };
+const go = (k) => () => this.setState({ screen: k, saved: false, warn: false, note: '', ask: null, dq: null, sel: [] });
+const names = ['أحمد محمد','سلمى خالد','يوسف علي','مريم حسن','عمر إبراهيم'];
+const data = [[1,95,85,84,88],[2,90,70,95,85],[2,80,90,85,85],[4,85,78,80,81],[5,75,80,79,78]];
+const ranks0 = data.map((d, i) => ({ rank: d[0], name: names[i], att: d[1], task: d[2], exam: d[3], total: d[4], open: () => this.setState({ screen: 'stu', who: i }) }));
+const nav = [['dash','لوحة التحكم'],['cls','الفصول'],['stl','الطلبة'],['tk','الواجبات'],['ex','الامتحانات'],['fee','المصروفات'],['lv','المستويات والسنوات'],['att','تسجيل الحضور'],['rank','ترتيب الفصل'],['stu','ملف الطالب']].map(([k, l]) => ({ label: l, cls: (s.screen === k || (k === 'cls' && (s.screen === 'cd' || s.screen === 'cf')) || (k === 'stl' && ['sf','sg','pr'].includes(s.screen)) || (k === 'tk' && ['tkn','tkr'].includes(s.screen)) || (k === 'ex' && ['exn','exr'].includes(s.screen)) || (k === 'fee' && s.screen === 'feeh')) ? 'nv on' : 'nv', go: go(k) }));
+const set = (i, v) => { this.setState({ A: { ...s.A, [s.cls + ':' + s.al + ':' + mem[i].id]: v }, saved: false, warn: false }); };
+const rows = mem.map((m, i) => ({ n: i + 1, name: m.name, pc: s.att[i] === 'p' ? 'b p' : 'b', ac: s.att[i] === 'a' ? 'b a' : 'b', pp: s.att[i] === 'p', ap: s.att[i] === 'a', setP: () => set(i, 'p'), setA: () => set(i, 'a') }));
+const np = s.att.filter(x => x === 'p').length, na = s.att.filter(x => x === 'a').length, nn = s.att.filter(x => x === null).length;
+const d = ranks0[0], t = d.total, y = (v) => (100 - v) * 3 + 10;
+const p0 = { name: d.name, rank: d.rank, att: d.att, task: d.task, exam: d.exam, total: t, v1: t - 8, v2: t - 4, v3: t, y1: y(t - 8), y2: y(t - 4), y3: y(t), pts: '250,' + y(t - 8) + ' 150,' + y(t - 4) + ' 50,' + y(t), alt: 'الدرجة الكلية: ' + (t - 8) + ' ثم ' + (t - 4) + ' ثم ' + t };
+const cn = s.CN.map(c => c.name), cn0 = ['ثانية ابتدائي','ثالثة ابتدائي','رابعة ابتدائي أ','رابعة ابتدائي ب','خامسة ابتدائي أ','خامسة ابتدائي ب','سادسة ابتدائي','أولى إعدادي','ثانية إعدادي أ'], sc = [24,26,28,27,30,29,25,31,28];
+const classesAll = cn.map((name, i) => ({ name, i, stu: s.S.filter(x => x.cls === i && !x.grad).length, les: s.L[i].length, open: () => this.setState({ screen: 'cd', cls: i, ask: null, note: '', cdm: '', cdq: false, lf: null }) }));
+const classes = classesAll.filter(c => !s.CN[c.i].del);
+const ci = s.cls, cur = classes.find(c => c.i === ci) || classes[0], ls = s.L[ci];
+const lbl = (id) => { const m = s.LM[s.cls + ':' + id] || {}; return m.title ? m.title : 'الدرس ' + id; };
+const lessonRows = ls.slice(-5).reverse().map(id => ({ id, label: lbl(id), date: (s.LM[ci + ':' + id] || {}).date || '', edit: () => upd({ lf: { id, title: (s.LM[ci + ':' + id] || {}).title || '', date: (s.LM[ci + ':' + id] || {}).date || '' }, lfErr: '' }), ask: s.ask === id, idle: s.ask !== id, att: () => this.setState({ screen: 'att', cls: ci, al: id, saved: false, warn: false }), ask_: () => this.setState({ ask: id }), no: () => this.setState({ ask: null }), yes: () => { const L = s.L.slice(); L[ci] = ls.filter(x => x !== id); this.setState({ L, ask: null }); } }));
+const addLesson = () => { const L = s.L.slice(); L[ci] = ls.concat([(ls.length ? Math.max(...ls) : 0) + 1]); this.setState({ L }); };
+const upd = (o) => this.setState(o), q = s.q.trim().toLowerCase();
+const inCls = s.S.filter(x => x.cls === s.cls && !x.grad).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+const shown = (q ? s.S.filter(x => !x.grad && !s.CN[x.cls].del) : inCls).filter(x => !q || x.name.includes(q) || x.code.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+const stuRows = shown.map(x => ({ code: x.code, name: x.name, cname: q ? cn[x.cls] + ' ·' : '', hist: x.hist.length ? 'سابقاً: ' + x.hist[x.hist.length - 1] : '', on: s.sel.includes(x.id), tog: () => upd({ sel: s.sel.includes(x.id) ? s.sel.filter(i => i !== x.id) : s.sel.concat([x.id]) }), prof: () => upd({ screen: 'stu', sid: x.id }), edit: () => upd({ screen: 'sf', warn: false, f: { id: x.id, name: x.name, contact: x.contact || '' } }) }));
+const delIds = s.dq === 'all' ? inCls.map(x => x.id) : s.sel;
+const promoIds = s.sel.length ? s.sel : inCls.map(x => x.id);
+const destOpts = (() => { const li = s.LV.indexOf(s.CN[s.cls].lvl); if (li < 0) return []; return li === s.LV.length - 1 ? [{ i: -1, name: 'تخرّج (إنهاء الدراسة)' }] : classes.filter(c => s.CN[c.i].lvl === s.LV[li + 1]); })();
+const gnames = s.gtxt.split('\n').map(x => x.trim()).filter(Boolean);
+const blank = { id: null, name: '', contact: '' };
+const kd = s.screen.startsWith('ex') ? 'exam' : 'task', isT = kd === 'task';
+const ik = (it, m) => kd + ':' + it + ':' + m, gv = (it, m) => s.G[ik(it, m)] || { sub: false, g: '' };
+const items = s.I[kd].filter(x => x.cls === s.cls).map(x => ({ title: x.title, meta: isT ? (x.deadline ? 'الموعد ' + x.deadline : 'بدون موعد نهائي') : 'الدرجة العظمى ' + x.max, btn: isT ? 'تسجيل التسليم' : 'تسجيل الدرجات', open: () => upd({ screen: isT ? 'tkr' : 'exr', item: x.id, warn: false, saved: false }) }));
+const cit = s.I[kd].find(x => x.id === s.item) || { id: 0, title: '', max: 1 };
+const okg = (g) => g === '' || (parseFloat(g) >= 0 && parseFloat(g) <= cit.max);
+const resRows = inCls.map(m => { const v = gv(cit.id, m.id), n = parseFloat(v.g); return { name: m.name, sub: v.sub, g: v.g, pct: v.g === '' ? '' : okg(v.g) ? Math.round(n / cit.max * 100) + '%' : 'غير صالح', togSub: () => upd({ G: { ...s.G, [ik(cit.id, m.id)]: { ...v, sub: !v.sub } }, saved: false }), setG: (e) => upd({ G: { ...s.G, [ik(cit.id, m.id)]: { ...v, g: e.target.value } }, saved: false, warn: false }) }; });
+const vals = inCls.map(m => gv(cit.id, m.id).g).filter(g => g !== '' && okg(g)).map(parseFloat);
+const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length / cit.max * 1000) / 10 : null;
+const ch = (k) => (e) => upd({ nf: { ...s.nf, [k]: e.target.value } });
+const mn = ['أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو'], fk = (id, m) => id + ':' + m, fv = (id) => s.F[fk(id, s.mo)] || null;
+const feeRows = inCls.map(m => ({ name: m.name, pc: fv(m.id) === 'p' ? 'b p' : 'b', uc: fv(m.id) === 'u' ? 'b u' : 'b', pp: fv(m.id) === 'p', up: fv(m.id) === 'u', setP: () => upd({ F: { ...s.F, [fk(m.id, s.mo)]: 'p' }, saved: false }), setU: () => upd({ F: { ...s.F, [fk(m.id, s.mo)]: 'u' }, saved: false }), hist: () => upd({ screen: 'feeh', fh: m.id }) }));
+const paidL = inCls.filter(m => fv(m.id) === 'p'), unpaidL = inCls.filter(m => fv(m.id) === 'u');
+const stat = (m) => {
+  let pc = 0, tot = 0; const ab = [];
+  s.L[m.cls].forEach(l => { const v = s.A[m.cls + ':' + l + ':' + m.id]; if (v) { tot++; if (v === 'p') pc++; else ab.push(l); } });
+  const hw = s.I.task.filter(x => x.cls === m.cls && Object.keys(s.G).some(k => k.startsWith('task:' + x.id + ':')));
+  const done = hw.filter(x => (s.G['task:' + x.id + ':' + m.id] || {}).sub).length;
+  const ex = s.I.exam.filter(x => x.cls === m.cls).map(x => { const g = (s.G['exam:' + x.id + ':' + m.id] || {}).g; return g !== undefined && g !== '' && parseFloat(g) >= 0 && parseFloat(g) <= x.max ? parseFloat(g) / x.max * 100 : null; }).filter(v => v !== null);
+  const att = tot ? pc / tot * 100 : null, task = hw.length ? done / hw.length * 100 : null, exam = ex.length ? ex.reduce((a, b) => a + b, 0) / ex.length : null;
+  const parts = [att, task, exam].filter(v => v !== null);
+  return { pc, tot, ab, att, task, exam, total: parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : null };
+};
+const fmt = (v) => v === null ? '—' : Math.round(v) + '%', rd = (v) => v === null ? -1 : Math.round(v);
+const sorted = inCls.map(m => ({ m, st: stat(m) })).sort((a, b) => rd(b.st.total) - rd(a.st.total) || a.m.name.localeCompare(b.m.name, 'ar'));
+const ranks = sorted.map(x => ({ rank: x.st.total === null ? '—' : 1 + sorted.filter(z => rd(z.st.total) > rd(x.st.total)).length, name: x.m.name, att: fmt(x.st.att), task: fmt(x.st.task), exam: fmt(x.st.exam), total: fmt(x.st.total), open: () => upd({ screen: 'stu', sid: x.m.id }) }));
+const cm = s.S.find(x => x.id === s.sid) || s.S[0], cs = stat(cm), tt = Math.round(cs.total === null ? 0 : cs.total);
+const cl = (v) => Math.max(0, Math.min(100, v)), p2 = cl(tt - ((cm.id * 5) % 9 - 2)), p1 = cl(p2 - ((cm.id * 3) % 7 - 1)), pv = [p1, p2, tt], yy = (v) => 120 - v * 1.1;
+const pl = ['الفترة 1', 'الفترة 2', 'الحالية'], dl = pv[s.pb] - pv[s.pa];
+const p = { attLine: cs.tot ? 'حضر ' + cs.pc + ' من ' + cs.tot : 'لا يوجد حضور مسجل', absHead: cs.ab.length ? 'غاب ' + cs.ab.length + ' :' : '', absList: cs.ab.map(l => ({ t: 'درس ' + l })), name: cm.name, cls: cn[cm.cls], rank: cs.total === null ? '—' : 1 + s.S.filter(x => x.cls === cm.cls && rd(stat(x).total) > rd(cs.total)).length, att: fmt(cs.att), task: fmt(cs.task), exam: fmt(cs.exam), total: fmt(cs.total), v1: pv[0], v2: pv[1], v3: pv[2], y1: yy(pv[0]), y2: yy(pv[1]), y3: yy(pv[2]), pts: '250,' + yy(pv[0]) + ' 150,' + yy(pv[1]) + ' 50,' + yy(pv[2]), alt: 'الدرجة الكلية: ' + pv.join(' ثم '), gtext: s.pa === s.pb ? 'اختر فترتين مختلفتين' : (dl >= 0 ? 'نمو +' + dl : 'تراجع ' + Math.abs(dl)) + ' من ' + pl[s.pa] + ' إلى ' + pl[s.pb] };
+const curSl = s.SC[s.cls], slots = curSl.map((x, i) => ({ day: x.day, t: x.st + ' – ' + x.en, del: () => { const SC = s.SC.slice(); SC[s.cls] = curSl.filter((_, j) => j !== i); upd({ SC }); } }));
+const lvRows = s.LV.map((n, i) => ({ n: i + 1, name: n, next: i < s.LV.length - 1 ? 'المستوى التالي: ' + s.LV[i + 1] : 'المستوى الأخير: بعده تخرّج' }));
+const yRows = s.Y.map((l, i) => ({ label: l, cur: i === s.yc, idle: i !== s.yc, set: () => upd({ yc: i }) }));
+const openLf = () => upd({ lf: { id: null, title: '', date: '' }, lfErr: '' });
+const lfSave = () => { const f = s.lf; if (!f.date) return upd({ lfErr: 'تاريخ الدرس مطلوب' }); const meta = { title: f.title.trim(), date: f.date }; if (f.id !== null) return upd({ LM: { ...s.LM, [s.cls + ':' + f.id]: meta }, lf: null, lfErr: '' }); const nid = ls.length ? Math.max(...ls) + 1 : 1, L = s.L.slice(); L[s.cls] = ls.concat([nid]); upd({ L, LM: { ...s.LM, [s.cls + ':' + nid]: meta }, lf: null, lfErr: '' }); };
+const act = s.S.filter(x => !x.grad && !s.CN[x.cls].del), sts = act.map(m => ({ m, a: stat(m).att }));
+const avgOf = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+const dRows = classes.map(c => { const v = avgOf(sts.filter(x => x.m.cls === c.i && x.a !== null).map(x => x.a)); return { name: c.name, w: v === null ? '0%' : Math.round(v) + '%', txt: fmt(v) }; });
+return { dRows, dClasses: classes.length, dStu: act.length, dAtt: fmt(avgOf(sts.filter(x => x.a !== null).map(x => x.a))), dUnpaid: act.filter(m => s.F[m.id + ':3'] === 'u').length, dYear: s.Y[s.yc],
+openLf, lfSave, hasLf: !!s.lf, lfv: s.lf || { title: '', date: '' }, lfErr: s.lfErr, lfTitle: (e) => upd({ lf: { ...s.lf, title: e.target.value } }), lfDate: (e) => upd({ lf: { ...s.lf, date: e.target.value } }), lfCancel: () => upd({ lf: null, lfErr: '' }),
+cf: s.cf, lvOpts: s.LV.map(t => ({ t })), cfName: (e) => upd({ cf: { ...s.cf, name: e.target.value } }), cfLvl: (e) => upd({ cf: { ...s.cf, lvl: e.target.value } }),
+addForm: () => upd({ screen: 'cf', edit: false, cf: { name: '', lvl: s.LV[0] }, warn: false, note: '' }), editForm: () => upd({ screen: 'cf', edit: true, cf: { name: s.CN[s.cls].name, lvl: s.CN[s.cls].lvl }, warn: false }),
+saveForm: () => { const nm = s.cf.name.trim(); if (!nm || cn.some((x, i) => !s.CN[i].del && x === nm && !(s.edit && i === s.cls))) return upd({ warn: true }); if (s.edit) { const CN = s.CN.map((c, i) => i === s.cls ? { ...c, name: nm, lvl: s.cf.lvl } : c); return upd({ CN, screen: 'cd', warn: false, note: 'تم تحديث الفصل' }); } upd({ CN: s.CN.concat([{ name: nm, lvl: s.cf.lvl, del: false }]), L: s.L.concat([[]]), SC: s.SC.concat([[]]), cls: s.CN.length, screen: 'cd', warn: false, note: 'تمت إضافة الفصل' }); },
+askDelCls: () => classes.length < 2 ? upd({ cdq: false, cdm: 'لا يمكن حذف آخر فصل.' }) : cur.stu > 0 ? upd({ cdq: false, cdm: 'لا يمكن حذف فصل به طلبة. انقل الطلبة أو احذفهم أولاً.' }) : upd({ cdq: true, cdm: 'سيُحذف الفصل نهائياً. هل أنت متأكد؟' }),
+delCls: () => { const CN = s.CN.map((c, i) => i === s.cls ? { ...c, del: true } : c); upd({ CN, cls: CN.findIndex(c => !c.del), screen: 'cls', cdq: false, cdm: '', note: 'تم حذف الفصل' }); }, cancelCdq: () => upd({ cdq: false, cdm: '' }), hasCdMsg: !!s.cdm, cdMsg: s.cdm, cdConfirm: s.cdq,
+yearOpts: s.Y.map((l, i) => ({ i, l })), pyStr: String(s.py), pickPy: (e) => upd({ py: +e.target.value }),
+toPromo: () => upd({ screen: 'pr', dest: destOpts.length ? destOpts[0].i : 0, py: s.Y.length - 1, note: '' }),
+confirmPromo: () => { if (!destOpts.length) return upd({ note: 'لا يوجد فصل في المستوى التالي. أنشئ فصلاً أولاً من صفحة الفصول.' }); const to = destOpts.some(c => c.i === s.dest) ? s.dest : destOpts[0].i, tag = cn[s.cls] + ' (' + s.Y[Math.max(0, s.py - 1)] + ')'; if (to === -1) return upd({ S: s.S.map(x => promoIds.includes(x.id) ? { ...x, grad: true, hist: x.hist.concat([tag]) } : x), sel: [], screen: 'stl', note: 'تم تخرّج ' + promoIds.length + ' طالب · سجلاتهم محفوظة' }); upd({ S: s.S.map(x => promoIds.includes(x.id) ? { ...x, cls: to, hist: x.hist.concat([tag]) } : x), sel: [], screen: 'stl', cls: to, note: 'تمت ترقية ' + promoIds.length + ' طالب إلى ' + cn[to] + ' للسنة ' + s.Y[s.py] + ' · سجلاتهم السابقة محفوظة' }); },
+slots, lvRows, yRows, isLv: s.screen === 'lv', sf2: s.sf2, serr: s.serr, lvn: s.lvn, lvChange: (e) => upd({ lvn: e.target.value }), addLv: () => { const nm = s.lvn.trim(); if (nm) upd({ LV: s.LV.concat([nm]), lvn: '' }); }, addY: () => { const a = parseInt(s.Y[s.Y.length - 1]); upd({ Y: s.Y.concat([(a + 1) + '/' + (a + 2)]) }); }, chDay: (e) => upd({ sf2: { ...s.sf2, day: e.target.value } }), chSt: (e) => upd({ sf2: { ...s.sf2, st: e.target.value } }), chEn: (e) => upd({ sf2: { ...s.sf2, en: e.target.value } }), addSlot: () => { const a = s.sf2; if (!a.st || !a.en || a.st >= a.en) return upd({ serr: 'اكتب وقتاً صحيحاً بصيغة 09:00 وتكون النهاية بعد البداية' }); const SC = s.SC.slice(); SC[s.cls] = curSl.concat([{ day: a.day, st: a.st, en: a.en }]); upd({ SC, serr: '' }); },
+parStr: '', paStr: String(s.pa), pbStr: String(s.pb), periodOpts: pl.map((l, i) => ({ i, l })), pickPa: (e) => upd({ pa: +e.target.value }), pickPb: (e) => upd({ pb: +e.target.value }), isExam: !isT, citMeta: isT ? 'تسجيل حالة التسليم' : 'الدرجة العظمى ' + cit.max, isFee: s.screen === 'fee', isFeeh: s.screen === 'feeh', feeRows, paidL, unpaidL, paidN: paidL.length, unpaidN: unpaidL.length, moStr: String(s.mo), moName: mn[s.mo], monthOpts: mn.map((l, i) => ({ i, l })), pickMo: (e) => upd({ mo: +e.target.value, saved: false }), saveFee: () => upd({ saved: true }), toFee: go('fee'),
+feeSum: 'مسدد ' + paidL.length + ' · غير مسدد ' + unpaidL.length + ' · لم يُسجَّل ' + (inCls.length - paidL.length - unpaidL.length),
+fhS: s.S.find(x => x.id === s.fh) || { name: '' }, hist: mn.map((l, k) => ({ month: l, st: s.F[fk(s.fh, k)] === 'p' ? 'مسدد' : s.F[fk(s.fh, k)] === 'u' ? 'غير مسدد' : 'غير مسجل' })),
+isAs: s.screen === 'tk' || s.screen === 'ex', isAn: s.screen === 'tkn' || s.screen === 'exn', isAr: s.screen === 'tkr' || s.screen === 'exr', isTask: isT, kt: isT ? 'الواجبات' : 'الامتحانات', kNew: isT ? 'إنشاء واجب' : 'إنشاء امتحان', items, noItems: items.length === 0, cit, resRows, nf: s.nf, formTitle3: (isT ? 'إنشاء واجب جديد' : 'إنشاء امتحان جديد') + ' · ' + cur.name, avgText: isT ? 'سلّم ' + inCls.filter(m => gv(cit.id, m.id).sub).length + ' من ' + inCls.length : avg === null ? 'لا توجد درجات بعد' : 'متوسط الفصل: ' + avg + '%',
+ch: { title: ch('title'), desc: ch('desc'), max: ch('max'), deadline: ch('deadline') }, backAs: go(isT ? 'tk' : 'ex'),
+asNew: () => upd({ screen: isT ? 'tkn' : 'exn', nf: { title: '', desc: '', max: '', deadline: '' }, warn: false, note: '' }),
+saveRes: () => inCls.some(m => !okg(gv(cit.id, m.id).g)) ? upd({ warn: true, saved: false }) : upd({ saved: true, warn: false }),
+saveItem: () => { const mx = parseFloat(s.nf.max); if (!s.nf.title.trim() || (!isT && !(mx > 0))) return upd({ warn: true }); const id = s.I[kd].length ? Math.max(...s.I[kd].map(x => x.id)) + 1 : 1; upd({ I: { ...s.I, [kd]: s.I[kd].concat([{ id, cls: s.cls, title: s.nf.title.trim(), desc: s.nf.desc, max: isT ? 0 : mx, deadline: s.nf.deadline }]) }, screen: isT ? 'tk' : 'ex', warn: false, note: isT ? 'تم إنشاء الواجب' : 'تم إنشاء الامتحان' }); },
+alStr: String(s.al), lessonOpts: s.L[s.cls].slice().reverse().map(id => ({ id, label: lbl(id) + ((s.LM[s.cls + ':' + id] || {}).date ? ' · ' + s.LM[s.cls + ':' + id].date : '') })), attPickClass: (e) => upd({ cls: +e.target.value, saved: false, warn: false }), attPickLesson: (e) => upd({ al: +e.target.value, saved: false, warn: false }), stuRows, shownCount: shown.length, selCount: s.sel.length, qv: s.q, clsStr: String(s.cls), f: s.f, gtxt: s.gtxt, gCount: gnames.length, destOpts, destStr: String(s.dest), promoCount: promoIds.length, promoWho: s.sel.length ? 'الطلبة المحددون' : 'كل طلاب الفصل',
+isStl: s.screen === 'stl', isSf: s.screen === 'sf', isSg: s.screen === 'sg', isPr: s.screen === 'pr', hasDq: !!s.dq, dqText: 'سيتم حذف ' + delIds.length + ' طالب نهائياً. هل أنت متأكد؟', formTitle2: s.f.id === null ? 'إضافة طالب جديد' : 'تعديل بيانات الطالب',
+pickClass: (e) => upd({ cls: +e.target.value, sel: [], q: '', dq: null, note: '' }), qChange: (e) => upd({ q: e.target.value }), pickDest: (e) => upd({ dest: +e.target.value }),
+nameChange: (e) => upd({ f: { ...s.f, name: e.target.value } }), contactChange: (e) => upd({ f: { ...s.f, contact: e.target.value } }), gChange: (e) => upd({ gtxt: e.target.value }),
+addOne: () => upd({ screen: 'sf', f: blank, warn: false, note: '' }), toGroup: () => upd({ screen: 'sg', gtxt: '', warn: false, note: '' }), toStl: go('stl'),
+toPromo0: () => upd({ screen: 'pr', dest: (s.cls + 1) % cn.length, note: '' }),
+askSel: () => s.sel.length ? upd({ dq: 'sel', note: '' }) : upd({ dq: null, note: 'حدّد طالباً واحداً على الأقل' }), askAll: () => upd({ dq: 'all', note: '' }), cancelDel: () => upd({ dq: null }),
+confirmDel: () => upd({ S: s.S.filter(x => !delIds.includes(x.id)), sel: [], dq: null, note: 'تم حذف ' + delIds.length + ' طالب' }),
+confirmPromo0: () => upd({ S: s.S.map(x => promoIds.includes(x.id) ? { ...x, cls: s.dest, hist: x.hist.concat([cn[s.cls]]) } : x), sel: [], screen: 'stl', cls: s.dest, note: 'تمت ترقية ' + promoIds.length + ' طالب إلى ' + cn[s.dest] + ' · سجلاتهم السابقة محفوظة' }),
+saveStu: () => { const nm = s.f.name.trim(); if (!nm) return upd({ warn: true }); if (s.f.id === null) { const id = s.S.length ? Math.max(...s.S.map(x => x.id)) + 1 : 0; upd({ S: s.S.concat([{ id, code: 'S-' + (1001 + id), name: nm, cls: s.cls, hist: [], contact: s.f.contact }]), screen: 'stl', warn: false, f: blank, note: 'تمت إضافة الطالب' }); } else upd({ S: s.S.map(x => x.id === s.f.id ? { ...x, name: nm, contact: s.f.contact } : x), screen: 'stl', warn: false, f: blank, note: 'تم تحديث بيانات الطالب' }); },
+saveGroup: () => { if (!gnames.length) return upd({ warn: true }); const b = s.S.length ? Math.max(...s.S.map(x => x.id)) + 1 : 0; upd({ S: s.S.concat(gnames.map((nm, k) => ({ id: b + k, code: 'S-' + (1001 + b + k), name: nm, cls: s.cls, hist: [], contact: '' }))), screen: 'stl', warn: false, gtxt: '', note: 'تمت إضافة ' + gnames.length + ' طالب' }); },
+classes, cur, lessonRows, addLesson, clsTotal: classes.length, isCls: s.screen === 'cls', isCd: s.screen === 'cd', isCf: s.screen === 'cf', hasNote: !!s.note, note: s.note, formTitle: s.edit ? 'تعديل الفصل' : 'إضافة فصل جديد', addForm0: () => this.setState({ screen: 'cf', edit: false, note: '' }), editForm0: () => this.setState({ screen: 'cf', edit: true }), saveForm0: () => this.setState({ screen: 'cls', note: 'تم حفظ الفصل (نموذج تجريبي، لا تُحفظ بيانات فعلية)' }), toCls: go('cls'),
+nav, rows, ranks, p, isDash: s.screen === 'dash', isAtt: s.screen === 'att', isRank: s.screen === 'rank', isStu: s.screen === 'stu', warn: s.warn, saved: s.saved,
+sum: 'حاضر ' + np + ' · غائب ' + na + ' · لم يُسجَّل ' + nn,
+save: () => { if (s.att.includes(null)) this.setState({ warn: true, saved: false }); else this.setState({ saved: true, warn: false }); },
+toAtt: go('att'), toRank: go('rank') };
+}
+}
+</script>
+</body>
+</html>
