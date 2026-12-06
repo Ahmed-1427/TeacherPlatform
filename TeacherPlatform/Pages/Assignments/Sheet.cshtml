@@ -1,0 +1,59 @@
+@page "{id:int}"
+@model TeacherPlatform.Pages.Assignments.SheetModel
+@{
+    ViewData["Title"] = "تسجيل التسليم";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>@Model.Sheet.Title</h1>
+        <span class="muted">المجموعة: @Model.Sheet.ClassName@(Model.Sheet.Deadline.HasValue ? " · الموعد: " + Model.Sheet.Deadline.Value.ToString("yyyy-MM-dd") : "")</span>
+    </div>
+    <a asp-page="Index" asp-route-classId="@Model.Sheet.ClassId" class="btn btn-outline-secondary">رجوع</a>
+</div>
+
+@if (Model.Sheet.Rows.Count == 0)
+{
+    <div class="panel">لا يوجد طلبة في هذه المجموعة. أضف طلبة أولاً.</div>
+}
+else
+{
+    <form method="post" id="sheet" class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="muted">علّم الطلبة الذين سلّموا الواجب</span>
+            <button type="button" class="btn btn-sm btn-outline-success" id="all">تحديد الكل سلّم</button>
+        </div>
+        <ul class="list-group mb-3">
+            @foreach (var r in Model.Sheet.Rows)
+            {
+                <li class="list-group-item">
+                    <label class="d-flex gap-2 align-items-center mb-0">
+                        <input type="checkbox" class="form-check-input" name="submitted" value="@r.EnrollmentId" checked="@r.Submitted" />
+                        @r.Name
+                    </label>
+                </li>
+            }
+        </ul>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="muted" id="summary"></span>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('sheet');
+        if (form) {
+            const boxes = () => form.querySelectorAll('input[name="submitted"]');
+            const summary = document.getElementById('summary');
+            const update = () => {
+                const done = [...boxes()].filter(b => b.checked).length;
+                summary.textContent = 'سلّم ' + done + ' من ' + boxes().length + ' · لم يسلّم ' + (boxes().length - done);
+            };
+            form.addEventListener('change', update);
+            document.getElementById('all').addEventListener('click', () => { boxes().forEach(b => b.checked = true); update(); });
+            update();
+        }
+    </script>
+}

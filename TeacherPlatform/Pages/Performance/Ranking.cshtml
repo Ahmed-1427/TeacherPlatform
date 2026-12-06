@@ -1,0 +1,71 @@
+@page
+@model TeacherPlatform.Pages.Performance.RankingModel
+@{
+    ViewData["Title"] = "ترتيب المجموعة";
+    string P(decimal? v) => v == null ? "—" : v.Value.ToString("0.#") + "%";
+}
+
+<div>
+    <h1>ترتيب المجموعة</h1>
+    <span class="muted">الدرجة الكلية = متوسط الحضور ونسبة تسليم الواجبات والامتحانات (الجزء الذي ليس له بيانات لا يُحسب). المتساويون لهم نفس الترتيب.</span>
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+        <div class="col-md-5">
+            <label class="form-label" for="periodId">الفترة</label>
+            <select id="periodId" name="periodId" class="form-select" onchange="this.form.submit()">
+                <option value="0">كل السنة</option>
+                @foreach (var p in Model.Periods)
+                {
+                    <option value="@p.Id" selected="@(Model.Period != null && p.Id == Model.Period.Id)">@p.Name</option>
+                }
+            </select>
+            @if (Model.Periods.Count == 0)
+            {
+                <div class="muted mt-1">لا توجد فترات لهذه السنة. <a asp-page="/Academic/Periods" asp-route-yearId="@Model.Selected.YearId">أنشئ الترمين</a> لتقارن بينها.</div>
+            }
+        </div>
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="panel">لا يوجد طلبة في هذه المجموعة.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>الترتيب</th><th>الطالب</th><th>الحضور</th><th>الواجبات</th><th>الامتحانات</th><th>الدرجة الكلية</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>@(r.Rank?.ToString() ?? "—")</td>
+                                <td>
+                                    <a asp-page="/Students/Profile" asp-route-id="@r.Row.StudentId" asp-route-classId="@Model.Selected.Id">@r.Row.Name</a>
+                                </td>
+                                <td>@P(r.Row.Attendance)<div class="muted">@(r.Row.AttTotal > 0 ? r.Row.Present + " من " + r.Row.AttTotal : "")</div></td>
+                                <td>@P(r.Row.Homework)<div class="muted">@(r.Row.HwTotal > 0 ? r.Row.Submitted + " من " + r.Row.HwTotal : "")</div></td>
+                                <td>@P(r.Row.Exam)<div class="muted">@(r.Row.ExamCount > 0 ? r.Row.ExamCount + " امتحان" : "")</div></td>
+                                <td><strong>@P(r.Row.Overall)</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

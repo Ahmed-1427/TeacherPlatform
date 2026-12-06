@@ -1,0 +1,123 @@
+@page
+@model TeacherPlatform.Pages.Students.IndexModel
+@using TeacherPlatform.Data
+@{
+    ViewData["Title"] = "الطلبة";
+    var promoted = Model.Rows.Count(r => r.Status == EnrollmentStatus.Promoted);
+    var graduated = Model.Rows.Count(r => r.Status == EnrollmentStatus.Graduated);
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>الطلبة</h1>
+        <span class="muted">مرتبون أبجدياً</span>
+    </div>
+    @if (Model.Selected != null)
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-page="Edit" asp-route-classId="@Model.Selected.Id" class="btn btn-primary">إضافة طالب</a>
+            <a asp-page="Group" asp-route-classId="@Model.Selected.Id" class="btn btn-outline-primary">إضافة عدة طلبة</a>
+            <a asp-page="Promote" asp-route-classId="@Model.Selected.Id" class="btn btn-outline-primary">ترقية الطلبة</a>
+        </div>
+    }
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+        <div class="col-md-5">
+            <label class="form-label" for="q">بحث</label>
+            <div class="d-flex gap-2">
+                <input id="q" name="q" value="@Model.Q" class="form-control" placeholder="بالاسم أو الكود في كل المجموعات" />
+                <button class="btn btn-primary">بحث</button>
+                @if (Model.IsSearch)
+                {
+                    <a asp-page="Index" asp-route-classId="@Model.Selected.Id" class="btn btn-outline-secondary">مسح</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    @if (Model.IsSearch)
+    {
+        <div class="muted">نتائج البحث في كل المجموعات: @Model.Rows.Count</div>
+    }
+
+    <form method="post" class="panel">
+        <input type="hidden" name="classId" value="@Model.Selected.Id" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="mb-0">@(Model.IsSearch ? "لا توجد نتائج." : "لا يوجد طلبة في هذه المجموعة بعد.")</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-3">
+                    <thead>
+                        <tr>
+                            <th style="width:44px"></th><th>الكود</th><th>الاسم</th>
+                            @if (Model.IsSearch) { <th>المجموعة</th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>
+                                    @if (r.Status == EnrollmentStatus.Active)
+                                    {
+                                        <input type="checkbox" class="form-check-input" name="ids" value="@r.Id" aria-label="تحديد @r.Name" />
+                                    }
+                                </td>
+                                <td dir="ltr" class="text-end">@r.Code</td>
+                                <td>
+                                    @r.Name
+                                    @if (r.Status == EnrollmentStatus.Promoted)
+                                    {
+                                        <div class="muted">رُقّي إلى: @(r.Next ?? "مجموعة أخرى")</div>
+                                    }
+                                    else if (r.Status == EnrollmentStatus.Graduated)
+                                    {
+                                        <div class="muted">تخرّج</div>
+                                    }
+                                    @if (r.Previous != null)
+                                    {
+                                        <div class="muted">من: @r.Previous</div>
+                                    }
+                                </td>
+                                @if (Model.IsSearch)
+                                {
+                                    <td>@r.ClassName <span class="muted">(@r.Year)</span></td>
+                                }
+                                <td class="text-end">
+                                    <a asp-page="Profile" asp-route-id="@r.Id" asp-route-classId="@r.ClassId" class="btn btn-sm btn-outline-secondary">الملف</a>
+                                    <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+            <button type="submit" asp-page-handler="DeleteSelected" class="btn btn-outline-danger"
+                    onclick="return confirm('سيتم حذف الطلبة المحددين. هل أنت متأكد؟')">حذف المحدد</button>
+            <button type="submit" asp-page-handler="DeleteAll" class="btn btn-outline-danger"
+                    onclick="return confirm('سيتم حذف كل الطلبة النشطين في هذه المجموعة. هل أنت متأكد؟')">حذف كل طلاب المجموعة</button>
+            <span class="muted ms-auto me-0">
+                @Model.Rows.Count طالب@(promoted > 0 ? " (رُقّي منهم " + promoted + ")" : "")@(graduated > 0 ? " (تخرّج منهم " + graduated + ")" : "")
+            </span>
+        </div>
+    </form>
+}

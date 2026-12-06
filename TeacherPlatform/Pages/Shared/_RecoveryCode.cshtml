@@ -1,0 +1,12 @@
+@model string
+
+<h1 class="h4 mb-3">كود الاسترداد</h1>
+<p>احفظ هذا الكود الآن في مكان آمن (اكتبه على ورقة أو صوّره). هو الطريقة الوحيدة لإعادة تعيين كلمة المرور لو نسيتها.</p>
+
+<div class="recovery-code mb-3">@Model</div>
+
+<div class="alert alert-warning">
+    <strong>يظهر مرة واحدة فقط.</strong> لن نستطيع عرضه مرة أخرى. وبعد استخدامه لإعادة التعيين يُصدر كود جديد.
+</div>
+
+<a asp-page="/Index" class="btn btn-primary w-100">حفظت الكود، متابعة</a>

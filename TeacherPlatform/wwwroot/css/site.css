@@ -1,0 +1,128 @@
+/* Optional: put Cairo.ttf in wwwroot/fonts to use it; otherwise Tahoma/Segoe UI is used. */
+@font-face {
+    font-family: "Cairo";
+    src: url("/fonts/Cairo.ttf") format("truetype");
+    font-weight: 200 1000;
+    font-display: swap;
+}
+
+:root {
+    --bs-primary: #0F6E66;
+    --bs-primary-rgb: 15, 110, 102;
+    --bs-link-color: #0F6E66;
+    --bs-link-color-rgb: 15, 110, 102;
+    --bs-link-hover-color: #0C5A54;
+    --bs-body-font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    --bs-body-color: #1F2A2E;
+    --ink-muted: #4B5A5E;
+}
+
+html, body { min-height: 100%; }
+body { background: #F6F7F4; }
+
+/* ---------- Buttons and inputs: big enough for touch (tablet) ---------- */
+.btn { min-height: 44px; font-weight: 600; border-radius: 10px; }
+.btn-primary {
+    --bs-btn-bg: #0F6E66;
+    --bs-btn-border-color: #0F6E66;
+    --bs-btn-hover-bg: #0C5A54;
+    --bs-btn-hover-border-color: #0C5A54;
+    --bs-btn-active-bg: #0A4B46;
+    --bs-btn-active-border-color: #0A4B46;
+    --bs-btn-disabled-bg: #0F6E66;
+    --bs-btn-disabled-border-color: #0F6E66;
+}
+.btn-outline-primary {
+    --bs-btn-color: #0F6E66;
+    --bs-btn-border-color: #0F6E66;
+    --bs-btn-hover-bg: #0F6E66;
+    --bs-btn-hover-border-color: #0F6E66;
+    --bs-btn-active-bg: #0C5A54;
+    --bs-btn-active-border-color: #0C5A54;
+}
+.form-control, .form-select { min-height: 44px; border-radius: 10px; border-color: #AEB9B5; }
+.form-label { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 4px; }
+
+/* ---------- App shell ---------- */
+.app { display: flex; min-height: 100vh; }
+
+.side {
+    width: 210px;
+    flex-shrink: 0;
+    background: #0E3B43;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.brand { margin: 0 0 14px; padding: 0 8px; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.nv {
+    display: block;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #E8F1F0;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.nv:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.nv.on { background: #fff; color: #0E3B43; font-weight: 700; }
+.nv-btn { width: 100%; border: 0; background: transparent; text-align: start; }
+
+.main { flex: 1; min-width: 0; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+.main h1 { margin: 0; font-size: 1.5rem; }
+
+/* ---------- Panels (the "cards" of the prototype) ---------- */
+.panel { background: #fff; border: 1px solid #DDE3E0; border-radius: 14px; padding: 16px; }
+.muted { color: var(--ink-muted); font-size: 0.85rem; }
+
+/* ---------- Login / setup pages ---------- */
+.auth-body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
+.auth-card { width: 100%; max-width: 440px; padding: 28px; }
+.brand-dark { margin: 0 0 14px; font-weight: 700; color: #0E3B43; }
+.recovery-code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    direction: ltr;
+    text-align: center;
+    background: #F1F5F3;
+    border: 1px dashed #0F6E66;
+    border-radius: 10px;
+    padding: 14px;
+    user-select: all;
+}
+
+/* ---------- Portrait tablet / small screens: sidebar becomes a top bar ---------- */
+@media (max-width: 800px) {
+    .app { flex-direction: column; }
+    .side { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+    .brand { margin: 0 8px 0 12px; }
+    .side form { margin-inline-start: auto; }
+}
+
+/* ---------- Class cards ---------- */
+.class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.class-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 92px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #DDE3E0;
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+}
+.class-card:hover { border-color: #0F6E66; box-shadow: 0 1px 6px rgba(15, 110, 102, 0.15); }
+.class-card strong { font-size: 1.05rem; }
+
+/* ---------- Printing (e.g. the unpaid-fees list) ---------- */
+@media print {
+    .side, .no-print, .no-print-head button, form.row, .alert { display: none !important; }
+    .app { display: block; }
+    .main { padding: 0; }
+    body { background: #fff; }
+    .panel { border: 0; padding: 0; }
+}

@@ -1,0 +1,52 @@
+@page
+@model SetupModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "إنشاء الحساب";
+}
+
+@if (Model.RecoveryCode is not null)
+{
+    <partial name="_RecoveryCode" model="Model.RecoveryCode" />
+}
+else
+{
+    <h1 class="h4 mb-1">إنشاء حساب المدرس</h1>
+    <p class="muted mb-3">تظهر هذه الصفحة مرة واحدة فقط، عند أول تشغيل للنظام.</p>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" autocomplete="name" autofocus />
+            <span asp-validation-for="Input.Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" class="form-control" type="email" autocomplete="email" dir="ltr" />
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Username" class="form-label"></label>
+            <input asp-for="Input.Username" class="form-control" autocomplete="username" dir="ltr" />
+            <span asp-validation-for="Input.Username" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Password" class="form-label"></label>
+            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">إنشاء الحساب</button>
+    </form>
+}

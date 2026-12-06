@@ -1,0 +1,83 @@
+@page
+@model TeacherPlatform.Pages.Academic.AcademicIndexModel
+@{
+    ViewData["Title"] = "المستويات والسنوات";
+}
+
+<h1>المستويات والسنوات الدراسية</h1>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <h2 class="h5">المستويات (بالترتيب)</h2>
+            <p class="muted">كل مستوى يليه المستوى التالي، والأخير بعده تخرّج. الترقية تعتمد على هذا الترتيب.</p>
+
+            @if (Model.Levels.Count == 0)
+            {
+                <p>لا توجد مستويات بعد.</p>
+                <form method="post" asp-page-handler="SeedLevels" class="mb-3">
+                    <button class="btn btn-primary">إضافة المستويات المقترحة (ابتدائي 2 إلى إعدادي 3)</button>
+                </form>
+            }
+            else
+            {
+                <ol class="list-group list-group-numbered mb-3">
+                    @for (var i = 0; i < Model.Levels.Count; i++)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@Model.Levels[i].Name</span>
+                            <span class="muted">@(i < Model.Levels.Count - 1 ? "التالي: " + Model.Levels[i + 1].Name : "بعده تخرّج")</span>
+                        </li>
+                    }
+                </ol>
+            }
+
+            <form method="post" asp-page-handler="AddLevel" class="d-flex gap-2">
+                <input name="name" class="form-control" maxlength="60" placeholder="اسم مستوى جديد (يُضاف في النهاية)" aria-label="اسم المستوى" />
+                <button class="btn btn-primary">إضافة</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <h2 class="h5">السنوات الدراسية</h2>
+            <p class="muted">تبدأ السنة في أغسطس وتنتهي في مايو.</p>
+
+            @if (Model.Years.Count == 0)
+            {
+                <p>لا توجد سنوات بعد.</p>
+            }
+            else
+            {
+                <ul class="list-group mb-3">
+                    @foreach (var y in Model.Years)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@y.Label</span>
+                            @if (y.IsCurrent)
+                            {
+                                <strong class="text-success">الحالية</strong>
+                            }
+                            else
+                            {
+                                <form method="post" asp-page-handler="SetCurrent">
+                                    <input type="hidden" name="id" value="@y.Id" />
+                                    <button class="btn btn-sm btn-outline-primary">تعيين كحالية</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+
+            <form method="post" asp-page-handler="AddYear" class="d-flex gap-2">
+                <input name="startYear" type="number" class="form-control" min="2000" max="2100"
+                       value="@Model.SuggestedStartYear" aria-label="سنة البداية" />
+                <button class="btn btn-primary text-nowrap">إضافة سنة</button>
+            </form>
+            <div class="muted mt-2">اكتب سنة البداية (مثال 2026 تعني 2026/2027).</div>
+            <a asp-page="Periods" class="btn btn-outline-primary mt-3">فترات التقييم (الترمين)</a>
+        </div>
+    </div>
+</div>

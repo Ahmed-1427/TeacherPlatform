@@ -1,0 +1,104 @@
+@page
+@model TeacherPlatform.Pages.Fees.IndexModel
+@using TeacherPlatform.Services
+@{
+    ViewData["Title"] = "المصروفات";
+    var rows = Model.Sheet == null ? new List<FeeRow>() : (Model.OnlyUnpaid ? Model.Sheet.Rows.Where(r => !r.Paid).ToList() : Model.Sheet.Rows);
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 no-print-head">
+    <div>
+        <h1>المصروفات الشهرية</h1>
+        <span class="muted">الحالة الافتراضية: غير مسدد. غير المسددين في أعلى القائمة.</span>
+    </div>
+    @if (Model.Sheet != null)
+    {
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">طباعة القائمة</button>
+    }
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+        <div class="col-md-3">
+            <label class="form-label" for="month">الشهر</label>
+            <select id="month" name="month" class="form-select" onchange="this.form.submit()">
+                @foreach (var m in Months.Order)
+                {
+                    <option value="@m" selected="@(m == Model.MonthNumber)">@Months.Name(m)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="onlyUnpaid">العرض</label>
+            <select id="onlyUnpaid" name="onlyUnpaid" class="form-select" onchange="this.form.submit()">
+                <option value="false" selected="@(!Model.OnlyUnpaid)">الكل</option>
+                <option value="true" selected="@Model.OnlyUnpaid">غير المسددين فقط</option>
+            </select>
+        </div>
+    </form>
+
+    @if (Model.Sheet == null || Model.Sheet.Rows.Count == 0)
+    {
+        <div class="panel">لا يوجد طلبة في هذه المجموعة.</div>
+    }
+    else
+    {
+        <div class="d-flex gap-3 flex-wrap">
+            <span class="badge text-bg-danger fs-6">غير مسدد: @Model.Sheet.Unpaid</span>
+            <span class="badge text-bg-success fs-6">مسدد: @Model.Sheet.Paid</span>
+            <span class="muted align-self-center">@Model.Selected.Name · @Model.Selected.Year · شهر @Months.Name(Model.MonthNumber)</span>
+        </div>
+
+        <form method="post" asp-page-handler="Save" class="panel">
+            <input type="hidden" name="classId" value="@Model.Selected.Id" />
+            <input type="hidden" name="month" value="@Model.MonthNumber" />
+            <input type="hidden" name="onlyUnpaid" value="@(Model.OnlyUnpaid ? "true" : "false")" />
+
+            @if (rows.Count == 0)
+            {
+                <p class="mb-0">لا يوجد طلبة غير مسددين لهذا الشهر.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-3">
+                        <thead><tr><th style="width:48px">#</th><th>الاسم</th><th style="width:140px">الحالة</th><th class="no-print" style="width:120px">مسدد؟</th></tr></thead>
+                        <tbody>
+                            @{ var n = 0; }
+                            @foreach (var r in rows)
+                            {
+                                n++;
+                                <tr>
+                                    <td class="muted">@n</td>
+                                    <td>
+                                        <a asp-page="/Students/Profile" asp-route-id="@r.StudentId" asp-route-classId="@Model.Selected.Id">@r.Name</a>
+                                    </td>
+                                    <td>@if (r.Paid) { <span class="text-success">مسدد</span> } else { <strong class="text-danger">غير مسدد</strong> }</td>
+                                    <td class="no-print">
+                                        <input type="hidden" name="shown" value="@r.EnrollmentId" />
+                                        <label class="d-flex gap-2 align-items-center mb-0">
+                                            <input type="checkbox" class="form-check-input" name="paid" value="@r.EnrollmentId" checked="@r.Paid" /> مسدد
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
+                    <span class="muted">علّم من دفع ثم احفظ، وسيتحرك المسددون لأسفل القائمة.</span>
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                </div>
+            }
+        </form>
+    }
+}

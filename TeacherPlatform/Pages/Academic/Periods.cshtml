@@ -1,0 +1,87 @@
+@page
+@model TeacherPlatform.Pages.Academic.PeriodsModel
+@{
+    ViewData["Title"] = "فترات التقييم";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>فترات التقييم</h1>
+        <span class="muted">الإحصائيات (الحضور والواجبات والامتحانات) تُحسب لكل فترة من تواريخ الدروس والامتحانات.</span>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary">المستويات والسنوات</a>
+</div>
+
+@if (Model.Year == null)
+{
+    <div class="panel">لا توجد سنوات دراسية بعد. أضف سنة أولاً.</div>
+}
+else
+{
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label for="yearId" class="form-label mb-0">السنة الدراسية</label>
+        <select id="yearId" name="yearId" class="form-select w-auto" onchange="this.form.submit()">
+            @foreach (var y in Model.Years)
+            {
+                <option value="@y.Id" selected="@(y.Id == Model.Year.Id)">@y.Label@(y.IsCurrent ? " (الحالية)" : "")</option>
+            }
+        </select>
+    </form>
+
+    <div class="panel">
+        @if (Model.Periods.Count == 0)
+        {
+            <p>لا توجد فترات لهذه السنة. اضغط الزر لإنشاء الترمين تلقائياً (الأول حتى 31 يناير، والثاني من 1 فبراير).</p>
+            <form method="post" asp-page-handler="CreateTerms">
+                <input type="hidden" name="yearId" value="@Model.Year.Id" />
+                <button class="btn btn-primary">إنشاء الترمين تلقائياً</button>
+            </form>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>الفترة</th><th>من</th><th>إلى</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Periods)
+                        {
+                            <tr>
+                                <td>@p.Name</td>
+                                <td dir="ltr" class="text-end">@p.Start.ToString("yyyy-MM-dd")</td>
+                                <td dir="ltr" class="text-end">@p.End.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">
+                                    <form method="post" asp-page-handler="Delete" onsubmit="return confirm('حذف الفترة؟ لن تتأثر البيانات، فقط تختفي الفترة من المقارنات.')">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <input type="hidden" name="yearId" value="@Model.Year.Id" />
+                                        <button class="btn btn-sm btn-outline-danger">حذف</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <form method="post" asp-page-handler="Add" class="panel">
+        <h2 class="h5">إضافة فترة</h2>
+        <input type="hidden" name="yearId" value="@Model.Year.Id" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="name">الاسم</label>
+                <input id="name" name="name" class="form-control" maxlength="60" placeholder="مثال: الشهر الأول" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="start">من</label>
+                <input id="start" name="start" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="end">إلى</label>
+                <input id="end" name="end" type="date" class="form-control" />
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">إضافة</button></div>
+        </div>
+        <div class="muted mt-2">تقع الفترة داخل السنة (@Model.Year.StartDate.ToString("yyyy-MM-dd") إلى @Model.Year.EndDate.ToString("yyyy-MM-dd")) ولا تتداخل مع فترة أخرى.</div>
+    </form>
+}

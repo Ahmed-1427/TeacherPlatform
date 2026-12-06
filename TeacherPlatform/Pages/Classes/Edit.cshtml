@@ -1,0 +1,52 @@
+@page "{id:int?}"
+@model TeacherPlatform.Pages.Classes.EditModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "تعديل المجموعة" : "إضافة مجموعة";
+}
+
+<h1>@(Model.IsEdit ? "تعديل المجموعة" : "إضافة مجموعة جديدة")</h1>
+
+<form method="post" class="panel">
+    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" placeholder="مثال: رابعة ابتدائي ب" maxlength="80" autofocus />
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="Input.LevelId" class="form-label"></label>
+            @if (Model.LevelLocked)
+            {
+                <input type="hidden" asp-for="Input.LevelId" />
+                <select class="form-select" asp-items="Model.LevelItems" disabled></select>
+                <div class="muted mt-1">لا يمكن تغيير مستوى مجموعة بها طلبة.</div>
+            }
+            else
+            {
+                <select asp-for="Input.LevelId" asp-items="Model.LevelItems" class="form-select">
+                    <option value="0">اختر المستوى</option>
+                </select>
+            }
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Input.YearId" class="form-label"></label>
+            @if (Model.IsEdit)
+            {
+                <input type="hidden" asp-for="Input.YearId" />
+                <input class="form-control" value="@Model.YearLabel" disabled />
+            }
+            else
+            {
+                <select asp-for="Input.YearId" asp-items="Model.YearItems" class="form-select"></select>
+            }
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">حفظ المجموعة</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+</form>

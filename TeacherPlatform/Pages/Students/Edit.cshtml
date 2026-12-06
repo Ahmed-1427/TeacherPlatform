@@ -1,0 +1,44 @@
+@page "{id:int?}"
+@model TeacherPlatform.Pages.Students.EditModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "تعديل الطالب" : "إضافة طالب";
+}
+
+<h1>@(Model.IsEdit ? "تعديل بيانات الطالب" : "إضافة طالب جديد")</h1>
+<div class="muted">المجموعة: @Model.ClassName@(Model.IsEdit ? " · الكود: " + Model.Code : "")</div>
+
+<form method="post" class="panel">
+    <input type="hidden" name="classId" value="@Model.ClassId" />
+    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" maxlength="120" autofocus />
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.GuardianContact" class="form-label"></label>
+        <input asp-for="Input.GuardianContact" class="form-control" dir="ltr" maxlength="40" />
+    </div>
+
+    @if (Model.ClassId != null)
+    {
+        <div class="mb-3">
+            <label asp-for="Input.JoinDate" class="form-label"></label>
+            <input asp-for="Input.JoinDate" class="form-control" />
+            <div class="muted mt-1">
+                الافتراضي بداية السنة الدراسية. غيّره فقط لو انضم الطالب لاحقاً، فلا تُطلب بياناته قبل هذا التاريخ ولا تُحسب عليه المصروفات السابقة.
+                (داخل السنة: @Model.YearStart?.ToString("yyyy-MM-dd") إلى @Model.YearEnd?.ToString("yyyy-MM-dd"))
+            </div>
+        </div>
+    }
+    @if (!Model.IsEdit)
+    {
+        <div class="muted mb-3">يُولَّد كود الطالب تلقائياً ولا يتكرر.</div>
+    }
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a asp-page="Index" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+</form>

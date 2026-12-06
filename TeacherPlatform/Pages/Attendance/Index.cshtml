@@ -1,0 +1,117 @@
+@page
+@model TeacherPlatform.Pages.Attendance.IndexModel
+@{
+    ViewData["Title"] = "تسجيل الحضور";
+}
+
+<h1>تسجيل الحضور</h1>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+        <div class="col-md-5">
+            <label class="form-label" for="lessonId">الدرس</label>
+            <select id="lessonId" name="lessonId" class="form-select" onchange="this.form.submit()" disabled="@(Model.Lessons.Count == 0)">
+                @foreach (var l in Model.Lessons)
+                {
+                    <option value="@l.Id" selected="@(Model.Sheet != null && l.Id == Model.Sheet.LessonId)">
+                        @l.Number - @l.Title (@l.Date.ToString("yyyy-MM-dd"))
+                    </option>
+                }
+            </select>
+        </div>
+    </form>
+
+    @if (Model.Lessons.Count == 0)
+    {
+        <div class="panel">
+            <p class="mb-2">لا توجد دروس في هذه المجموعة بعد.</p>
+            <a asp-page="/Lessons/Edit" asp-route-classId="@Model.Selected.Id" class="btn btn-primary">إضافة درس</a>
+        </div>
+    }
+    else if (Model.Sheet != null)
+    {
+        @if (Model.Sheet.Rows.Count == 0)
+        {
+            <div class="panel">لا يوجد طلبة في هذه المجموعة. أضف طلبة أولاً.</div>
+        }
+        else
+        {
+            <form method="post" id="sheet" class="panel">
+                <input type="hidden" name="classId" value="@Model.Selected.Id" />
+                <input type="hidden" name="lessonId" value="@Model.Sheet.LessonId" />
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <strong>@Model.Sheet.Title · @Model.Sheet.Date.ToString("yyyy-MM-dd")</strong>
+                    <button type="button" class="btn btn-sm btn-outline-success" id="allPresent">تحديد الكل حاضر</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-3">
+                        <thead><tr><th style="width:48px">#</th><th>الاسم</th><th style="width:220px">الحالة</th></tr></thead>
+                        <tbody>
+                            @{ var n = 0; }
+                            @foreach (var r in Model.Sheet.Rows)
+                            {
+                                n++;
+                                <tr>
+                                    <td class="muted">@n</td>
+                                    <td>@r.Name</td>
+                                    <td>
+                                        <div class="btn-group" role="group" aria-label="حالة @r.Name">
+                                            <input type="radio" class="btn-check" name="status[@r.EnrollmentId]" id="p@(r.EnrollmentId)"
+                                                   value="Present" checked="@(r.Status == "Present")" autocomplete="off" />
+                                            <label class="btn btn-outline-success" for="p@(r.EnrollmentId)">حاضر</label>
+
+                                            <input type="radio" class="btn-check" name="status[@r.EnrollmentId]" id="a@(r.EnrollmentId)"
+                                                   value="Absent" checked="@(r.Status == "Absent")" autocomplete="off" />
+                                            <label class="btn btn-outline-danger" for="a@(r.EnrollmentId)">غائب</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="muted" id="summary"></span>
+                    <button type="submit" class="btn btn-primary">حفظ الحضور</button>
+                </div>
+            </form>
+        }
+    }
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('sheet');
+        if (form) {
+            const total = form.querySelectorAll('tbody tr').length;
+            const summary = document.getElementById('summary');
+            const update = () => {
+                const p = form.querySelectorAll('input[value="Present"]:checked').length;
+                const a = form.querySelectorAll('input[value="Absent"]:checked').length;
+                summary.textContent = 'حاضر ' + p + ' · غائب ' + a + ' · لم يُسجَّل ' + (total - p - a);
+            };
+            form.addEventListener('change', update);
+            document.getElementById('allPresent').addEventListener('click', () => {
+                form.querySelectorAll('input[value="Present"]').forEach(r => r.checked = true);
+                update();
+            });
+            form.addEventListener('submit', e => {
+                const marked = form.querySelectorAll('input:checked').length;
+                if (marked < total) { e.preventDefault(); alert('علّم كل الطلبة (حاضر أو غائب) قبل الحفظ.'); }
+            });
+            update();
+        }
+    </script>
+}

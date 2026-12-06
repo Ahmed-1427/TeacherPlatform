@@ -1,0 +1,122 @@
+@page
+@model IndexModel
+@using TeacherPlatform.Services
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    string P(decimal? v) => v == null ? "—" : v.Value.ToString("0.#") + "%";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>لوحة التحكم</h1>
+        <span class="muted">مرحباً، @User.Identity?.Name@(Model.Data != null ? " · السنة الدراسية " + Model.Data.YearLabel + (Model.Data.IsCurrent ? " (الحالية)" : " (سابقة)") : "")</span>
+    </div>
+    @if (Model.Data != null)
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-page="/Attendance/Index" asp-route-yearId="@Model.Data.YearId" class="btn btn-primary">تسجيل حضور</a>
+            <a asp-page="/Fees/Index" asp-route-yearId="@Model.Data.YearId" class="btn btn-outline-primary">المصروفات</a>
+        </div>
+    }
+</div>
+
+@if (Model.Data != null && Model.Data.Years.Count > 1)
+{
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label for="yearId" class="form-label mb-0">السنة الدراسية</label>
+        <select id="yearId" name="yearId" class="form-select w-auto" onchange="this.form.submit()">
+            @foreach (var y in Model.Data.Years)
+            {
+                <option value="@y.Id" selected="@(y.Id == Model.Data.YearId)">@y.Label@(y.IsCurrent ? " (الحالية)" : "")</option>
+            }
+        </select>
+    </form>
+}
+
+@if (Model.Data == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد سنة دراسية حالية بعد. ابدأ بإعداد السنة والمستويات والمجموعات.</p>
+        <a asp-page="/Academic/Index" class="btn btn-primary">المستويات والسنوات</a>
+    </div>
+}
+else
+{
+    var d = Model.Data;
+
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="panel"><div class="muted">عدد المجموعات</div><div class="h2 mb-0">@d.Groups</div></div></div>
+        <div class="col-6 col-lg-3"><div class="panel"><div class="muted">إجمالي الطلبة</div><div class="h2 mb-0">@d.Students</div></div></div>
+        <div class="col-6 col-lg-3"><div class="panel"><div class="muted">متوسط الحضور</div><div class="h2 mb-0">@P(d.Attendance)</div></div></div>
+        <div class="col-6 col-lg-3"><div class="panel"><div class="muted">غير مسددين (@Months.Name(d.Month))</div><div class="h2 mb-0 text-danger">@d.Unpaid</div></div></div>
+    </div>
+
+    @if (d.Rows.Count == 0)
+    {
+        <div class="panel">
+            <p class="mb-2">لا توجد مجموعات في السنة الحالية بعد.</p>
+            <a asp-page="/Classes/Index" class="btn btn-primary">إضافة مجموعة</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="panel h-100">
+                    <h2 class="h5">إحصائيات المجموعات</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>المجموعة</th><th>الطلبة</th><th style="min-width:160px">الحضور</th><th>متوسط الدرجة الكلية</th><th>غير مسدد</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in d.Rows)
+                                {
+                                    <tr>
+                                        <td><a asp-page="/Performance/Ranking" asp-route-classId="@r.ClassId">@r.Name</a></td>
+                                        <td>@r.Students</td>
+                                        <td>
+                                            @if (r.Attendance == null) { <span class="muted">—</span> }
+                                            else
+                                            {
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="progress flex-grow-1" role="progressbar" aria-label="الحضور" style="height:10px">
+                                                        <div class="progress-bar @(r.Attendance < 75 ? "bg-warning" : "")" style="width:@(r.Attendance.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                                                    </div>
+                                                    <span>@P(r.Attendance)</span>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>@P(r.Overall)</td>
+                                        <td>@(r.Unpaid > 0 ? r.Unpaid.ToString() : "0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="panel h-100">
+                    <h2 class="h5">يحتاج متابعة</h2>
+                    <p class="muted">حضورهم أقل من 75% (بعد 3 دروس مسجلة على الأقل).</p>
+                    @if (d.Low.Count == 0)
+                    {
+                        <p class="mb-0">لا يوجد طلبة تحت هذا الحد.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var l in d.Low)
+                            {
+                                <li class="d-flex justify-content-between gap-2 py-1">
+                                    <a asp-page="/Students/Profile" asp-route-id="@l.StudentId" asp-route-classId="@l.ClassId">@l.Name</a>
+                                    <span class="text-danger">@P(l.Attendance)</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}

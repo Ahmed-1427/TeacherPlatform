@@ -1,0 +1,31 @@
+@model TeacherPlatform.Services.Picker
+
+<div class="col-md-3">
+    <label class="form-label" for="yearId">السنة الدراسية</label>
+    <select id="yearId" name="yearId" class="form-select" onchange="pickerReset(this.form, true)">
+        @foreach (var y in Model.Years)
+        {
+            <option value="@y.Id" selected="@(y.Id == Model.YearId)">@y.Label@(y.IsCurrent ? " (الحالية)" : "")</option>
+        }
+    </select>
+</div>
+<div class="col-md-4">
+    <label class="form-label" for="classId">المجموعة</label>
+    <select id="classId" name="classId" class="form-select" onchange="pickerReset(this.form, false)">
+        @foreach (var g in Model.Groups)
+        {
+            <option value="@g.Id" selected="@(Model.Selected != null && g.Id == Model.Selected.Id)">@g.Name</option>
+        }
+    </select>
+</div>
+<script>
+    // Changing the year or group clears the lesson/search so the page starts fresh.
+    function pickerReset(form, dropGroup) {
+        ['lessonId', 'q'].forEach(n => form.querySelector('[name="' + n + '"]')?.removeAttribute('name'));
+        if (dropGroup) {
+            form.querySelector('[name="classId"]')?.removeAttribute('name');
+            form.querySelector('[name="periodId"]')?.removeAttribute('name');   // periods belong to one year
+        }
+        form.submit();
+    }
+</script>

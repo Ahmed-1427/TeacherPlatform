@@ -1,0 +1,85 @@
+@page "{id:int}"
+@using System.Globalization
+@model TeacherPlatform.Pages.Exams.SheetModel
+@{
+    ViewData["Title"] = "تسجيل الدرجات";
+    var max = Model.Sheet.MaxGrade.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>@Model.Sheet.Name</h1>
+        <span class="muted">المجموعة: @Model.Sheet.ClassName · الدرجة العظمى: @max@(Model.Sheet.Date.HasValue ? " · " + Model.Sheet.Date.Value.ToString("yyyy-MM-dd") : "")</span>
+    </div>
+    <a asp-page="Index" asp-route-classId="@Model.Sheet.ClassId" class="btn btn-outline-secondary">رجوع</a>
+</div>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger mb-0">@Model.Error</div>
+}
+
+@if (Model.Sheet.Rows.Count == 0)
+{
+    <div class="panel">لا يوجد طلبة في هذه المجموعة. أضف طلبة أولاً.</div>
+}
+else
+{
+    <form method="post" id="sheet" class="panel">
+        <div class="table-responsive">
+            <table class="table align-middle mb-3">
+                <thead><tr><th style="width:48px">#</th><th>الاسم</th><th style="width:170px">الدرجة (من @max)</th><th style="width:90px">النسبة</th></tr></thead>
+                <tbody>
+                    @{ var n = 0; }
+                    @foreach (var r in Model.Sheet.Rows)
+                    {
+                        n++;
+                        var value = Model.Posted.TryGetValue(r.EnrollmentId, out var typed)
+                            ? typed
+                            : r.Grade?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
+                        <tr>
+                            <td class="muted">@n</td>
+                            <td>@r.Name</td>
+                            <td>
+                                <input type="number" step="0.01" min="0" max="@max" inputmode="decimal" dir="ltr"
+                                       name="grade[@r.EnrollmentId]" value="@value" class="form-control grade"
+                                       aria-label="درجة @r.Name" />
+                            </td>
+                            <td class="pct muted"></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="muted" id="summary"></span>
+            <button type="submit" class="btn btn-primary">حفظ الدرجات</button>
+        </div>
+        <div class="muted mt-2">اترك الخانة فارغة لو الطالب لم يُدرَّج له درجة بعد.</div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('sheet');
+        if (form) {
+            const max = parseFloat('@max');
+            const rows = [...form.querySelectorAll('tbody tr')];
+            const summary = document.getElementById('summary');
+            const update = () => {
+                let sum = 0, count = 0;
+                rows.forEach(tr => {
+                    const input = tr.querySelector('.grade'), cell = tr.querySelector('.pct');
+                    const v = parseFloat(input.value);
+                    if (input.value.trim() === '' || isNaN(v)) { cell.textContent = ''; return; }
+                    if (v < 0 || v > max) { cell.textContent = 'غير صالح'; return; }
+                    cell.textContent = Math.round(v / max * 100) + '%';
+                    sum += v / max * 100; count++;
+                });
+                summary.textContent = count ? 'متوسط المجموعة: ' + (sum / count).toFixed(1) + '% (' + count + ' درجة)' : 'لا درجات بعد';
+            };
+            form.addEventListener('input', update);
+            update();
+        }
+    </script>
+}

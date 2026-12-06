@@ -1,0 +1,75 @@
+@page
+@model TeacherPlatform.Pages.Students.PromoteModel
+@{
+    ViewData["Title"] = "ترقية الطلبة";
+}
+
+<h1>ترقية الطلبة</h1>
+<div class="muted">من المجموعة: @Model.Info.ClassName</div>
+
+@if (!Model.Info.IsLastLevel && Model.Info.Options.Count == 0)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعة في المستوى التالي للسنة الدراسية الجديدة.</p>
+        <p class="muted">أضف سنة دراسية جديدة، ثم أنشئ فيها مجموعة للمستوى التالي، وارجع هنا.</p>
+        <a asp-page="/Academic/Index" class="btn btn-outline-primary">السنوات والمستويات</a>
+        <a asp-page="/Classes/Index" class="btn btn-outline-primary">المجموعات</a>
+    </div>
+}
+else if (Model.Rows.Count == 0)
+{
+    <div class="panel">لا يوجد طلبة في هذه المجموعة.</div>
+}
+else
+{
+    <form method="post" class="panel" onsubmit="return confirm('سيتم نقل الطلبة المحددين. هل أنت متأكد؟')">
+        <input type="hidden" name="classId" value="@Model.ClassId" />
+
+        @if (Model.Info.IsLastLevel)
+        {
+            <div class="alert alert-info">هذا آخر مستوى، فالترقية هنا معناها <strong>تخرّج</strong>. تبقى سجلات الطلبة محفوظة.</div>
+        }
+        else
+        {
+            <div class="mb-3">
+                <label for="toClassId" class="form-label">إلى المجموعة (المستوى التالي، سنة دراسية جديدة)</label>
+                <select id="toClassId" name="toClassId" class="form-select">
+                    @foreach (var o in Model.Info.Options)
+                    {
+                        <option value="@o.Id">@o.Name (@o.Year)</option>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>اختر الطلبة</strong>
+            <label class="muted"><input type="checkbox" class="form-check-input" id="all" checked /> تحديد الكل</label>
+        </div>
+        <ul class="list-group mb-3">
+            @foreach (var r in Model.Rows)
+            {
+                <li class="list-group-item">
+                    <label class="d-flex gap-2 align-items-center mb-0">
+                        <input type="checkbox" class="form-check-input stu" name="ids" value="@r.Id" checked />
+                        @r.Name
+                    </label>
+                </li>
+            }
+        </ul>
+        <div class="muted mb-3">لن يُنقل أحد قبل التأكيد، وتبقى سجلاتهم في المستوى السابق متاحة.</div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(Model.Info.IsLastLevel ? "تأكيد التخرّج" : "تأكيد الترقية")</button>
+            <a asp-page="Index" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">إلغاء</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        const all = document.getElementById('all');
+        if (all) all.addEventListener('change', () =>
+            document.querySelectorAll('.stu').forEach(c => c.checked = all.checked));
+    </script>
+}

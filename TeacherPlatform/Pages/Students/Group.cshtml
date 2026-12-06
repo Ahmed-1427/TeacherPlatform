@@ -1,0 +1,34 @@
+@page
+@model TeacherPlatform.Pages.Students.GroupModel
+@{
+    ViewData["Title"] = "إضافة عدة طلبة";
+}
+
+<h1>إضافة عدة طلبة</h1>
+<div class="muted">المجموعة: @Model.ClassName</div>
+
+<form method="post" class="panel">
+    <input type="hidden" name="classId" value="@Model.ClassId" />
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-danger">@Model.Error</div>
+    }
+    <div class="mb-2">
+        <label for="Names" class="form-label">اكتب اسم طالب في كل سطر</label>
+        <textarea id="Names" name="Names" class="form-control" rows="10">@Model.Names</textarea>
+    </div>
+    <div class="muted mb-3">عدد الطلبة المُدخَلين: <strong id="count">0</strong> (الحد الأقصى 300)</div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">حفظ الطلبة</button>
+        <a asp-page="Index" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const box = document.getElementById('Names'), out = document.getElementById('count');
+        const update = () => out.textContent = box.value.split('\n').filter(l => l.trim().length > 0).length;
+        box.addEventListener('input', update); update();
+    </script>
+}

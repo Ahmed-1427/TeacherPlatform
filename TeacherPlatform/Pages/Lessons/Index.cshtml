@@ -1,0 +1,82 @@
+@page
+@model TeacherPlatform.Pages.Lessons.IndexModel
+@{
+    ViewData["Title"] = "الدروس";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>الدروس</h1>
+        <span class="muted">إجمالي الدروس: @Model.Rows.Count</span>
+    </div>
+    @if (Model.Selected != null)
+    {
+        <a asp-page="Edit" asp-route-classId="@Model.Selected.Id" class="btn btn-primary">إضافة درس</a>
+    }
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="panel">لا توجد دروس في هذه المجموعة بعد. أضف الدرس الأول بالاسم والتاريخ.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>#</th><th>اسم الدرس</th><th>التاريخ</th><th>الحضور</th><th>الواجبات</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>@r.Number</td>
+                                <td>@r.Title</td>
+                                <td dir="ltr" class="text-end">@r.Date.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    @if (r.Recorded == 0)
+                                    {
+                                        <span class="muted">لم يُسجَّل</span>
+                                    }
+                                    else
+                                    {
+                                        <span>حضر @r.Present من @r.Recorded</span>
+                                    }
+                                </td>
+                                <td>@(r.Homeworks == 0 ? "—" : r.Homeworks + " واجب")</td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                        <a asp-page="/Attendance/Index" asp-route-classId="@Model.Selected.Id" asp-route-lessonId="@r.Id"
+                                           class="btn btn-sm btn-primary">تسجيل الحضور</a>
+                                        <a asp-page="/Assignments/Edit" asp-route-classId="@Model.Selected.Id" asp-route-lessonId="@r.Id" class="btn btn-sm btn-outline-primary">إضافة واجب</a>
+                                        <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                                        <form method="post" asp-page-handler="Delete"
+                                              onsubmit="return confirm('سيتم حذف الدرس وسجلات حضوره. هل أنت متأكد؟')">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="classId" value="@Model.Selected.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,71 @@
+@page
+@model TeacherPlatform.Pages.Exams.IndexModel
+@{
+    ViewData["Title"] = "الامتحانات";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>الامتحانات</h1>
+        <span class="muted">إجمالي الامتحانات: @Model.Rows.Count</span>
+    </div>
+    @if (Model.Selected != null)
+    {
+        <a asp-page="Edit" asp-route-classId="@Model.Selected.Id" class="btn btn-primary">إضافة امتحان</a>
+    }
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="panel">لا توجد امتحانات في هذه المجموعة بعد.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>الامتحان</th><th>الدرجة العظمى</th><th>التاريخ</th><th>الدرجات</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>@r.Name</td>
+                                <td>@r.MaxGrade.ToString("0.##")</td>
+                                <td dir="ltr" class="text-end">@(r.Date?.ToString("yyyy-MM-dd") ?? "—")</td>
+                                <td>
+                                    @if (r.Graded == 0) { <span class="muted">لم تُسجَّل</span> }
+                                    else { <span>@r.Graded طالب · متوسط @(r.AveragePct?.ToString("0.#"))%</span> }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                        <a asp-page="Sheet" asp-route-id="@r.Id" class="btn btn-sm btn-primary">تسجيل الدرجات</a>
+                                        <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                                        <form method="post" asp-page-handler="Delete"
+                                              onsubmit="return confirm('سيتم حذف الامتحان ودرجاته. هل أنت متأكد؟')">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="classId" value="@Model.Selected.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

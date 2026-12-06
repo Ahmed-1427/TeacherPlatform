@@ -1,0 +1,15 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+    "libraries": [
+        {
+            "provider": "jsdelivr",
+            "library": "bootstrap@5.3.3",
+            "destination": "wwwroot/lib/bootstrap/",
+            "files": [
+                "dist/css/bootstrap.rtl.min.css",
+                "dist/js/bootstrap.bundle.min.js"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,49 @@
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Nv(string p) => page.StartsWith(p) ? "nv on" : "nv";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - إدارة المجموعات</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app">
+        <nav class="side">
+            <p class="brand">إدارة المجموعات</p>
+            <a asp-page="/Index" class="@Nv("/Index")">لوحة التحكم</a>
+            <a asp-page="/Classes/Index" class="@Nv("/Classes")">المجموعات</a>
+            <a asp-page="/Students/Index" class="@Nv("/Students")">الطلبة</a>
+            <a asp-page="/Lessons/Index" class="@Nv("/Lessons")">الدروس</a>
+            <a asp-page="/Attendance/Index" class="@Nv("/Attendance")">الحضور</a>
+            <a asp-page="/Assignments/Index" class="@Nv("/Assignments")">الواجبات</a>
+            <a asp-page="/Exams/Index" class="@Nv("/Exams")">الامتحانات</a>
+            <a asp-page="/Performance/Ranking" class="@Nv("/Performance")">الترتيب</a>
+            <a asp-page="/Fees/Index" class="@Nv("/Fees")">المصروفات</a>
+            <a asp-page="/Reports/Index" class="@Nv("/Reports")">التقارير</a>
+            <a asp-page="/Academic/Index" class="@Nv("/Academic")">المستويات والسنوات</a>
+            @* Next steps will add: الطلبة، الحضور، الواجبات، الامتحانات، المصروفات، الترتيب *@
+            <form method="post" asp-page="/Account/Logout" class="mt-auto">
+                <button type="submit" class="nv nv-btn">تسجيل الخروج</button>
+            </form>
+        </nav>
+        <main class="main">
+            @if (TempData["Ok"] is string ok)
+            {
+                <div class="alert alert-success mb-0" role="status">@ok</div>
+            }
+            @if (TempData["Err"] is string err)
+            {
+                <div class="alert alert-danger mb-0" role="alert">@err</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,54 @@
+@page
+@model TeacherPlatform.Pages.Classes.IndexModel
+@{
+    ViewData["Title"] = "المجموعات";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>المجموعات</h1>
+        <span class="muted">إجمالي المجموعات: @Model.Cards.Count</span>
+    </div>
+    @if (Model.Year != null && Model.HasLevels)
+    {
+        <a asp-page="Edit" asp-route-yearId="@Model.Year.Id" class="btn btn-primary">إضافة مجموعة</a>
+    }
+</div>
+
+@if (Model.Year == null || !Model.HasLevels)
+{
+    <div class="panel">
+        <p class="mb-2">قبل إضافة المجموعات لازم تضيف <strong>السنة الدراسية</strong> و<strong>المستويات</strong>.</p>
+        <a asp-page="/Academic/Index" class="btn btn-primary">الذهاب للمستويات والسنوات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label for="yearId" class="form-label mb-0">السنة الدراسية</label>
+        <select id="yearId" name="yearId" class="form-select w-auto" onchange="this.form.submit()">
+            @foreach (var y in Model.Years)
+            {
+                <option value="@y.Id" selected="@(y.Id == Model.Year.Id)">@y.Label@(y.IsCurrent ? " (الحالية)" : "")</option>
+            }
+        </select>
+    </form>
+
+    @if (Model.Cards.Count == 0)
+    {
+        <div class="panel">لا توجد مجموعات في هذه السنة بعد.</div>
+    }
+    else
+    {
+        <div class="class-grid">
+            @foreach (var c in Model.Cards)
+            {
+                <a asp-page="Details" asp-route-id="@c.Id" class="class-card">
+                    <strong>@c.Name</strong>
+                    <span class="muted">@c.Level</span>
+                    <span class="muted">@c.Students طالب@(c.Promoted > 0 ? " (رُقّي منهم " + c.Promoted + ")" : "")@(c.Graduated > 0 ? " (تخرّج منهم " + c.Graduated + ")" : "") · @c.Lessons درس</span>
+                </a>
+            }
+        </div>
+    }
+}

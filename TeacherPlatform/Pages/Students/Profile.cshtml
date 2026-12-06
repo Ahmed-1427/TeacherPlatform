@@ -1,0 +1,162 @@
+@page "{id:int}"
+@model TeacherPlatform.Pages.Students.ProfileModel
+@using TeacherPlatform.Data
+@{
+    ViewData["Title"] = Model.Header.Name;
+    string P(decimal? v) => v == null ? "—" : v.Value.ToString("0.#") + "%";
+    string G(decimal? v) => v == null ? "—" : (v >= 0 ? "▲ +" : "▼ ") + v.Value.ToString("0.#");
+    var inactive = Model.Current.Status != EnrollmentStatus.Active;
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>@Model.Header.Name</h1>
+        <span class="muted" dir="ltr">@Model.Header.Code</span>
+        @if (!string.IsNullOrEmpty(Model.Header.Guardian))
+        {
+            <span class="muted"> · ولي الأمر: <span dir="ltr">@Model.Header.Guardian</span></span>
+        }
+    </div>
+    <a asp-page="Index" asp-route-classId="@Model.Current.ClassId" class="btn btn-outline-secondary">رجوع للطلبة</a>
+</div>
+
+<form method="get" class="row g-2">
+    <div class="col-md-6">
+        <label class="form-label" for="classId">المجموعة والسنة</label>
+        <select id="classId" name="classId" class="form-select" onchange="document.getElementById('periodId')?.removeAttribute('name'); this.form.submit()">
+            @foreach (var e in Model.Header.Enrollments)
+            {
+                <option value="@e.ClassId" selected="@(e.Id == Model.Current.Id)">@e.ClassName (@e.Year)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="periodId">الفترة</label>
+        <select id="periodId" name="periodId" class="form-select" onchange="this.form.submit()">
+            <option value="0">كل السنة</option>
+            @foreach (var p in Model.Periods)
+            {
+                <option value="@p.Id" selected="@(Model.Period != null && p.Id == Model.Period.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div class="muted">انضم لهذه المجموعة: @(Model.Current.JoinDate == DateOnly.MinValue ? "من بداية السنة" : Model.Current.JoinDate.ToString("yyyy-MM-dd"))</div>
+
+@if (inactive)
+{
+    <div class="muted">
+        @(Model.Current.Status == EnrollmentStatus.Graduated ? "تخرّج من هذه المجموعة." : "رُقّي من هذه المجموعة.") الأرقام أدناه هي سجله في تلك السنة.
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="panel"><div class="muted">الحضور</div><div class="h3 mb-0">@P(Model.Row.Attendance)</div><div class="muted">@(Model.Row.AttTotal > 0 ? "حضر " + Model.Row.Present + " من " + Model.Row.AttTotal : "لا حضور مسجل")</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel"><div class="muted">تسليم الواجبات</div><div class="h3 mb-0">@P(Model.Row.Homework)</div><div class="muted">@(Model.Row.HwTotal > 0 ? "سلّم " + Model.Row.Submitted + " من " + Model.Row.HwTotal : "لا واجبات مسجلة")</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel"><div class="muted">الامتحانات</div><div class="h3 mb-0">@P(Model.Row.Exam)</div><div class="muted">@(Model.Row.ExamCount > 0 ? Model.Row.ExamCount + " امتحان" : "لا درجات مسجلة")</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel" style="border-color:#0F6E66"><div class="muted">الدرجة الكلية</div><div class="h3 mb-0">@P(Model.Row.Overall)</div><div class="muted">الترتيب: @(Model.Rank == null ? "—" : Model.Rank + " من " + Model.RankedCount)</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <h2 class="h5">تفاصيل الحضور</h2>
+            @if (Model.Row.AttTotal == 0)
+            {
+                <p class="muted mb-0">لا يوجد حضور مسجل في هذه الفترة.</p>
+            }
+            else
+            {
+                <p class="mb-1">حضر @Model.Row.Present من @Model.Row.AttTotal</p>
+                @if (Model.Absent.Count == 0)
+                {
+                    <p class="mb-0">لم يغب عن أي درس.</p>
+                }
+                else
+                {
+                    <p class="mb-1">غاب @Model.Absent.Count :</p>
+                    <ul class="mb-0">
+                        @foreach (var a in Model.Absent)
+                        {
+                            <li>درس @a.Number@(string.IsNullOrWhiteSpace(a.Title) ? "" : " - " + a.Title) <span class="muted" dir="ltr">(@a.Date.ToString("yyyy-MM-dd"))</span></li>
+                        }
+                    </ul>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <h2 class="h5">الأداء حسب الفترات</h2>
+            @if (Model.Lines.Count == 0)
+            {
+                <p class="muted mb-0">لا توجد فترات لهذه السنة. <a asp-page="/Academic/Periods" asp-route-yearId="@Model.Current.YearId">أنشئ الترمين</a> لتظهر المقارنة.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>الفترة</th><th>الحضور</th><th>الواجبات</th><th>الامتحانات</th><th>الكلية</th><th>النمو عن السابقة</th></tr></thead>
+                        <tbody>
+                            @foreach (var l in Model.Lines)
+                            {
+                                <tr>
+                                    <td>@l.Name</td>
+                                    <td>@P(l.Row.Attendance)</td>
+                                    <td>@P(l.Row.Homework)</td>
+                                    <td>@P(l.Row.Exam)</td>
+                                    <td><strong>@P(l.Row.Overall)</strong></td>
+                                    <td>@G(l.GrowthVsPrevious)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.Lines.Count >= 2)
+                {
+                    <form method="get" class="row g-2 align-items-end">
+                        <input type="hidden" name="classId" value="@Model.Current.ClassId" />
+                        <div class="col-sm-4">
+                            <label class="form-label" for="fromId">قارن من</label>
+                            <select id="fromId" name="fromId" class="form-select">
+                                @foreach (var l in Model.Lines) { <option value="@l.PeriodId" selected="@(Model.From != null && l.PeriodId == Model.From.PeriodId)">@l.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="toId">إلى</label>
+                            <select id="toId" name="toId" class="form-select">
+                                @foreach (var l in Model.Lines) { <option value="@l.PeriodId" selected="@(Model.To != null && l.PeriodId == Model.To.PeriodId)">@l.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-sm-4"><button class="btn btn-outline-primary w-100">قارن</button></div>
+                    </form>
+                    <div class="mt-2">
+                        @if (Model.Growth != null && Model.From != null && Model.To != null)
+                        {
+                            <strong>مؤشر النمو: @G(Model.Growth)</strong>
+                            <span class="muted"> (من @P(Model.From.Row.Overall) في @Model.From.Name إلى @P(Model.To.Row.Overall) في @Model.To.Name)</span>
+                        }
+                        else
+                        {
+                            <span class="muted">اختر فترتين مختلفتين لكل منهما بيانات لحساب النمو.</span>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2 class="h5">المصروفات الشهرية (@Model.Current.Year)</h2>
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var f in Model.Fees)
+        {
+            <span class="badge @(f.BeforeJoin ? "text-bg-secondary" : f.Paid ? "text-bg-success" : "text-bg-danger") fs-6 fw-normal">@TeacherPlatform.Services.Months.Name(f.Month): @(f.BeforeJoin ? "لم يكن مسجلاً" : f.Paid ? "مسدد" : "غير مسدد")</span>
+        }
+    </div>
+    <div class="muted mt-2">أي شهر لم يُسجَّل له دفع يظهر غير مسدد، والشهور قبل انضمامه تظهر "لم يكن مسجلاً" ولا تدخل في العدّ.</div>
+</div>

@@ -1,0 +1,78 @@
+@page
+@model TeacherPlatform.Pages.Assignments.IndexModel
+@{
+    ViewData["Title"] = "الواجبات";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>الواجبات</h1>
+        <span class="muted">إجمالي الواجبات: @Model.Rows.Count</span>
+    </div>
+    @if (Model.Selected != null)
+    {
+        <a asp-page="Edit" asp-route-classId="@Model.Selected.Id" class="btn btn-primary">إضافة واجب</a>
+    }
+</div>
+
+@if (Model.Selected == null)
+{
+    <div class="panel">
+        <p class="mb-2">لا توجد مجموعات بعد. أضف مجموعة أولاً.</p>
+        <a asp-page="/Classes/Index" class="btn btn-primary">الذهاب للمجموعات</a>
+    </div>
+}
+else
+{
+    <form method="get" class="row g-2">
+        <partial name="_ClassPicker" model="Model.Picker" />
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="panel">لا توجد واجبات في هذه المجموعة بعد.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>الواجب</th><th>الدرس</th><th>الموعد النهائي</th><th>التسليم</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>@r.Title</td>
+                                <td>
+                                    @if (r.LessonLabel != null)
+                                    {
+                                        <span>@r.LessonLabel</span>
+                                        <div class="muted" dir="ltr">@r.LessonDate?.ToString("yyyy-MM-dd")</div>
+                                    }
+                                    else { <span class="muted">بدون درس</span> }
+                                </td>
+                                <td dir="ltr" class="text-end">@(r.Deadline?.ToString("yyyy-MM-dd") ?? "—")</td>
+                                <td>
+                                    @if (r.Recorded == 0) { <span class="muted">لم يُسجَّل</span> }
+                                    else { <span>سلّم @r.Submitted من @r.Recorded</span> }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                        <a asp-page="Sheet" asp-route-id="@r.Id" class="btn btn-sm btn-primary">تسجيل التسليم</a>
+                                        <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">تعديل</a>
+                                        <form method="post" asp-page-handler="Delete"
+                                              onsubmit="return confirm('سيتم حذف الواجب وسجلات تسليمه. هل أنت متأكد؟')">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="classId" value="@Model.Selected.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

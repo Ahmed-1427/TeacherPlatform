@@ -1,0 +1,94 @@
+@page "{id:int}"
+@model TeacherPlatform.Pages.Classes.DetailsModel
+@using TeacherPlatform.Services
+@{
+    ViewData["Title"] = Model.Class.Name;
+    var slots = Model.Class.ScheduleSlots
+        .OrderBy(s => Array.IndexOf(ArabicText.SchoolDays, s.Day)).ThenBy(s => s.StartTime).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>@Model.Class.Name</h1>
+        <span class="muted">@Model.Class.Level.Name · @Model.Class.AcademicYear.Label · @Model.Counts.Total طالب@(Model.Counts.Promoted > 0 ? " (رُقّي منهم " + Model.Counts.Promoted + ")" : "")</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Students/Index" asp-route-classId="@Model.Class.Id" class="btn btn-outline-primary">الطلبة</a>
+        <a asp-page="Edit" asp-route-id="@Model.Class.Id" class="btn btn-outline-primary">تعديل المجموعة</a>
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">حذف المجموعة</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">رجوع</a>
+    </div>
+</div>
+
+<div class="panel">
+    <h2 class="h5">جدول المجموعة</h2>
+
+    @if (slots.Count == 0)
+    {
+        <p class="muted">لا توجد مواعيد بعد.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3">
+            @foreach (var s in slots)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>@ArabicText.Day(s.Day) · @s.StartTime.ToString("HH:mm") – @s.EndTime.ToString("HH:mm")</span>
+                    <form method="post" asp-page-handler="DeleteSlot">
+                        <input type="hidden" name="slotId" value="@s.Id" />
+                        <button class="btn btn-sm btn-outline-danger">حذف</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    <form method="post" asp-page-handler="AddSlot" class="row g-2 align-items-end">
+        <div class="col-sm-4">
+            <label class="form-label" for="day">اليوم</label>
+            <select id="day" name="day" class="form-select">
+                @foreach (var d in ArabicText.SchoolDays)
+                {
+                    <option value="@d">@ArabicText.Day(d)</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-3">
+            <label class="form-label" for="start">من</label>
+            <input id="start" name="start" type="time" class="form-control" required />
+        </div>
+        <div class="col-sm-3">
+            <label class="form-label" for="end">إلى</label>
+            <input id="end" name="end" type="time" class="form-control" required />
+        </div>
+        <div class="col-sm-2">
+            <button class="btn btn-primary w-100">إضافة</button>
+        </div>
+    </form>
+</div>
+
+<div><a asp-page="/Lessons/Index" asp-route-classId="@Model.Class.Id" class="btn btn-outline-primary">الدروس وتسجيل الحضور</a></div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteTitle">حذف المجموعة</h2>
+                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body">
+                ستُحذف المجموعة <strong>@Model.Class.Name</strong> وجدولها نهائياً. هل أنت متأكد؟
+                @if (Model.Counts.Total > 0)
+                {
+                    <div class="alert alert-warning mt-2 mb-0">المجموعة بها طلبة، ولن تُحذف إلا بعد نقلهم أو حذفهم.</div>
+                }
+            </div>
+            <div class="modal-footer">
+                <form method="post" asp-page-handler="Delete">
+                    <button class="btn btn-danger">نعم، احذف</button>
+                </form>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+</div>
